@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Dark mode follows `prefers-color-scheme` only (tokens in a media query in `src/styles.css`, `dark:` variant mapped to it); there is no `.dark` class or theme toggle. Why: the owner asked for automatic light/dark.
+- Installability is manifest-only (`public/manifest.webmanifest` + icons); no service worker or `vite-plugin-pwa`. Why: offline was not requested and service workers break previews.
+- Sea, wind and tide data are fetched from Open-Meteo in `src/lib/conditions.ts` through one shared query; surf rules are pure functions in `src/lib/surf.ts`, tested in `src/test/surf.test.ts`. Why: one source for every tab and testable rules.
+- Beaches and partners are static data in `src/lib/beaches.ts` and `src/lib/partners.ts`. Why: no admin area exists yet.
+- The "Anuncia aqui" form writes to `partner_inquiries` from a server function with the admin client and then calls `notifyOwner`; the table has no browser access. Why: visitors must never read submissions.

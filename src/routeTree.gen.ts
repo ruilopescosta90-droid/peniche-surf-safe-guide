@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ParceirosRouteImport } from './routes/parceiros'
+import { Route as SegurancaRouteImport } from './routes/seguranca'
+import { Route as PraiasIdRouteImport } from './routes/praias.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ParceirosRoute = ParceirosRouteImport.update({
+  id: '/parceiros',
+  path: '/parceiros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SegurancaRoute = SegurancaRouteImport.update({
+  id: '/seguranca',
+  path: '/seguranca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PraiasIdRoute = PraiasIdRouteImport.update({
+  id: '/praias/$id',
+  path: '/praias/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/parceiros': typeof ParceirosRoute
+  '/seguranca': typeof SegurancaRoute
+  '/praias/$id': typeof PraiasIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/parceiros': typeof ParceirosRoute
+  '/seguranca': typeof SegurancaRoute
+  '/praias/$id': typeof PraiasIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/parceiros': typeof ParceirosRoute
+  '/seguranca': typeof SegurancaRoute
+  '/praias/$id': typeof PraiasIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/parceiros' | '/seguranca' | '/praias/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/parceiros' | '/seguranca' | '/praias/$id'
+  id: '__root__' | '/' | '/parceiros' | '/seguranca' | '/praias/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ParceirosRoute: typeof ParceirosRoute
+  SegurancaRoute: typeof SegurancaRoute
+  PraiasIdRoute: typeof PraiasIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/parceiros': {
+      id: '/parceiros'
+      path: '/parceiros'
+      fullPath: '/parceiros'
+      preLoaderRoute: typeof ParceirosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seguranca': {
+      id: '/seguranca'
+      path: '/seguranca'
+      fullPath: '/seguranca'
+      preLoaderRoute: typeof SegurancaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/praias/$id': {
+      id: '/praias/$id'
+      path: '/praias/$id'
+      fullPath: '/praias/$id'
+      preLoaderRoute: typeof PraiasIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ParceirosRoute: ParceirosRoute,
+  SegurancaRoute: SegurancaRoute,
+  PraiasIdRoute: PraiasIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
