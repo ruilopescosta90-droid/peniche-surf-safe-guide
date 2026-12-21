@@ -52,7 +52,7 @@ function Steps({ items }: { items: string[] }) {
 
 function SafetyPage() {
   const { data: result } = useSuspenseQuery(conditionsQuery);
-  const rock = BEACHES.filter((b) => b.bottom !== "Areia").map((b) => b.name);
+  const rock = BEACHES.filter((b) => b.bottom && b.bottom !== "Areia").map((b) => b.name);
   const sand = BEACHES.filter((b) => b.bottom === "Areia").map((b) => b.name);
 
   return (
@@ -118,7 +118,7 @@ function SafetyPage() {
               proteger a cabeça.
             </p>
             <p className="mt-2 text-sm font-semibold text-muted-foreground">
-              Em Peniche: {rock.join(", ")}.
+              Com rocha em Peniche: {rock.join(", ")}.
             </p>
           </div>
           <div className="rounded-2xl bg-muted p-3">
@@ -128,7 +128,7 @@ function SafetyPage() {
               Ondas ocas podem atirar-te contra o fundo em pouca água.
             </p>
             <p className="mt-2 text-sm font-semibold text-muted-foreground">
-              Em Peniche: {sand.join(", ")}.
+              Com areia em Peniche: {sand.join(", ")}.
             </p>
           </div>
         </Card>

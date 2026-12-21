@@ -34,5 +34,7 @@ use the editor.
 - Dark mode follows `prefers-color-scheme` only (tokens in a media query in `src/styles.css`, `dark:` variant mapped to it); there is no `.dark` class or theme toggle. Why: the owner asked for automatic light/dark.
 - Installability is manifest-only (`public/manifest.webmanifest` + icons); no service worker or `vite-plugin-pwa`. Why: offline was not requested and service workers break previews.
 - Sea, wind and tide data are fetched from Open-Meteo in `src/lib/conditions.ts` through one shared query; surf rules are pure functions in `src/lib/surf.ts`, tested in `src/test/surf.test.ts`. Why: one source for every tab and testable rules.
+- The beach map is plain Leaflet with OpenStreetMap raster tiles in `src/components/BeachMap.tsx`, loaded with `React.lazy` behind `<ClientOnly>`; nothing else imports Leaflet. Why: Leaflet touches `window` at import and the owner asked for a keyless map.
+- The selected beach, forecast slot and list view on `/` live in URL search params (`praia`, `hora`, `vista`). Why: shareable state and the old `/praias/$id` links redirect into it.
 - Beaches and partners are static data in `src/lib/beaches.ts` and `src/lib/partners.ts`. Why: no admin area exists yet.
 - The "Anuncia aqui" form writes to `partner_inquiries` from a server function with the admin client and then calls `notifyOwner`; the table has no browser access. Why: visitors must never read submissions.

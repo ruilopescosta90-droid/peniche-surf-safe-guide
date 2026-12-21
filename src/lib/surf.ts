@@ -5,9 +5,23 @@ export type Level = "Iniciante" | "Intermédio" | "Avançado";
 export type WindFit = "favorável" | "neutro" | "desfavorável";
 export type Bottom = "Areia" | "Rocha" | "Areia e rocha";
 
+/** Compass sectors as the owner writes them (W = Oeste). */
+export type Sector = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
+
+const SECTOR_DEG: Record<Sector, number> = {
+  N: 0,
+  NE: 45,
+  E: 90,
+  SE: 135,
+  S: 180,
+  SW: 225,
+  W: 270,
+  NW: 315,
+};
+
 export interface BeachProfile {
-  /** Direction the wind should blow FROM for this beach to work best, in degrees. */
-  idealWindDeg: number;
+  /** Directions the wind should blow FROM for this beach to work best. */
+  favourableWinds: Sector[];
   /** Share of the open-sea wave height that reaches the beach (0 to 1). */
   exposure: number;
   /** Lowest level this beach suits, whatever the sea is doing. */
@@ -65,9 +79,11 @@ const STRONG_WIND_KMH = 25;
 
 export function windFit(profile: BeachProfile, windDirection: number, windSpeed: number): WindFit {
   if (windSpeed < LIGHT_WIND_KMH) return "favorável";
-  const diff = angleDiff(profile.idealWindDeg, windDirection);
-  if (diff <= 45) return "favorável";
-  if (diff >= 135) return "desfavorável";
+  const diff = Math.min(
+    ...profile.favourableWinds.map((w) => angleDiff(SECTOR_DEG[w], windDirection)),
+  );
+  if (diff <= 22.5) return "favorável";
+  if (diff >= 90) return "desfavorável";
   return "neutro";
 }
 
@@ -153,4 +169,45 @@ export function formatClock(minutes: number): string {
   const h = Math.floor(inDay / 60);
   const m = inDay % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+export const SLOTS = [8, 12, 16] as const;
+export type Slot = (typeof SLOTS)[number];
+
+export function slotLabel(slot: Slot): string {
+  return `${String(slot).padStart(2, "0")}:00`;
+}
+
+/** The forecast slot closest to a time of day given in hours (14.5 = 14:30). */
+export function nearestSlot(hour: number): Slot {
+  let best: Slot = 8;
+  for (const slot of SLOTS) {
+    if (Math.abs(slot - hour) < Math.abs(best - hour)) best = slot;
+  }
+  return best;
+}
+
+export interface LatLon {
+  lat: number;
+  lon: number;
+}
+
+/** Straight-line distance in kilometres. */
+export function distanceKm(a: LatLon, b: LatLon): number {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLon = (b.lon - a.lon) * rad;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+export function formatDistance(km: number): string {
+  const text = km >= 100 ? String(Math.round(km)) : km.toFixed(1).replace(".", ",");
+  return `a ${text} km de ti`;
+}
+
+export function formatNumber(value: number): string {
+  return value.toFixed(1).replace(".", ",");
 }

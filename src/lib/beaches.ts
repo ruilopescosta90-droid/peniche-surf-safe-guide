@@ -1,119 +1,210 @@
-import type { BeachProfile, Bottom } from "./surf";
+import type { BeachProfile, Bottom, LatLon } from "./surf";
 
-export interface Beach extends BeachProfile {
+export interface Beach extends BeachProfile, LatLon {
   id: string;
   name: string;
-  area: string;
-  bottom: Bottom;
-  summary: string;
-  description: string;
-  cautions: string[];
-  schoolId: string;
+  /** Safety warning for this beach, as given by the owner. */
+  warning: string;
+  /** Only set where the warning says what the bottom is. */
+  bottom?: Bottom;
+  /** Recommended partner shown in the beach card. */
+  partnerId: string;
 }
 
+const NORTH = "mare-viva";
+const SOUTH = "supertubos-surf-academy";
+
+/** The 16 beaches of the Peniche council, north to south along the coast. */
 export const BEACHES: Beach[] = [
   {
-    id: "supertubos",
-    name: "Supertubos",
-    area: "Sul de Peniche",
-    bottom: "Areia",
-    idealWindDeg: 0,
+    id: "belgas",
+    name: "Praia dos Belgas",
+    lat: 39.3915,
+    lon: -9.313,
+    favourableWinds: ["E", "SE", "S"],
+    warning: "Fundos mistos de areia e rocha; correntes fortes com mar grande.",
+    bottom: "Areia e rocha",
     exposure: 0.9,
     minLevel: "Intermédio",
-    summary: "Tubos rápidos e potentes sobre areia.",
-    description:
-      "A onda mais famosa de Peniche. Quebra com muita força perto da areia e forma tubos rápidos. Funciona melhor com vento de Norte.",
-    cautions: [
-      "Onda pesada que quebra em pouca água.",
-      "Correntes fortes junto aos picos principais.",
-      "Muita gente na água nos dias bons. Respeita as prioridades.",
-    ],
-    schoolId: "supertubos-surf-academy",
+    partnerId: NORTH,
+  },
+  {
+    id: "pico-da-mota",
+    name: "Praia do Pico da Mota",
+    lat: 39.3835,
+    lon: -9.322,
+    favourableWinds: ["E", "SE", "S"],
+    warning: "Fundo misto; atenção aos agueiros em dias de ondulação forte.",
+    bottom: "Areia e rocha",
+    exposure: 0.9,
+    minLevel: "Intermédio",
+    partnerId: NORTH,
+  },
+  {
+    id: "almagreira",
+    name: "Praia da Almagreira",
+    lat: 39.3765,
+    lon: -9.3315,
+    favourableWinds: ["S", "SE", "E"],
+    warning: "Acesso por terra batida; bancadas de areia e rocha.",
+    bottom: "Areia e rocha",
+    exposure: 0.9,
+    minLevel: "Intermédio",
+    partnerId: NORTH,
+  },
+  {
+    id: "baleal-norte",
+    name: "Praia do Baleal Norte",
+    lat: 39.3735,
+    lon: -9.3395,
+    favourableWinds: ["S", "SE", "E"],
+    warning: "Zona muito procurada por escolas de surf; atenção à multidão na água.",
+    exposure: 0.8,
+    minLevel: "Iniciante",
+    partnerId: NORTH,
+  },
+  {
+    id: "lagido",
+    name: "Praia do Lagido",
+    lat: 39.3755,
+    lon: -9.3425,
+    favourableWinds: ["S", "SE", "E"],
+    warning: "Bancada de rocha; cuidado na maré vazia.",
+    bottom: "Rocha",
+    exposure: 0.9,
+    minLevel: "Intermédio",
+    partnerId: NORTH,
+  },
+  {
+    id: "prainha",
+    name: "Prainha / Baleal Sul",
+    lat: 39.3695,
+    lon: -9.3415,
+    favourableWinds: ["N", "NE", "NW"],
+    warning: "Baía muito abrigada e segura, ideal para iniciantes e famílias.",
+    exposure: 0.35,
+    minLevel: "Iniciante",
+    partnerId: NORTH,
   },
   {
     id: "cantinho-da-baia",
     name: "Cantinho da Baía",
-    area: "Baleal",
+    lat: 39.3655,
+    lon: -9.3455,
+    favourableWinds: ["S", "SW", "SE"],
+    warning: "Fundo de areia extenso e seguro, ideal para aprendizagem.",
     bottom: "Areia",
-    idealWindDeg: 180,
     exposure: 0.5,
     minLevel: "Iniciante",
-    summary: "Ondas suaves, ótima para aprender.",
-    description:
-      "Praia abrigada na baía, com ondas mais pequenas e fundo de areia. É onde muita gente apanha a primeira onda. Funciona melhor com vento de Sul.",
-    cautions: [
-      "Muitas escolas e pranchas na água. Mantém distância.",
-      "Agueiros junto às rochas do canto da praia.",
-    ],
-    schoolId: "mare-viva",
+    partnerId: NORTH,
   },
   {
-    id: "lagido",
-    name: "Lagido",
-    area: "Baleal, lado norte",
-    bottom: "Areia e rocha",
-    idealWindDeg: 180,
-    exposure: 0.9,
+    id: "meio-da-baia",
+    name: "Praia do Meio da Baía",
+    lat: 39.3605,
+    lon: -9.3575,
+    favourableWinds: ["S", "SW", "SE"],
+    warning: "Areal amplo com picos espalhados; atenção às correntes de retorno.",
+    bottom: "Areia",
+    exposure: 0.65,
+    minLevel: "Iniciante",
+    partnerId: NORTH,
+  },
+  {
+    id: "cova-da-alfarroba",
+    name: "Praia da Cova da Alfarroba",
+    lat: 39.3575,
+    lon: -9.3665,
+    favourableWinds: ["S", "SW", "SE"],
+    warning: "Fundo de areia seguro com bons acessos e apoios de praia.",
+    bottom: "Areia",
+    exposure: 0.6,
+    minLevel: "Iniciante",
+    partnerId: SOUTH,
+  },
+  {
+    id: "gamboa",
+    name: "Praia da Gamboa",
+    lat: 39.3595,
+    lon: -9.3765,
+    favourableWinds: ["S", "SW", "SE"],
+    warning: "Zona mais abrigada junto à muralha de Peniche.",
+    exposure: 0.45,
+    minLevel: "Iniciante",
+    partnerId: SOUTH,
+  },
+  {
+    id: "porto-da-areia-norte",
+    name: "Porto da Areia Norte",
+    lat: 39.361,
+    lon: -9.3945,
+    favourableWinds: ["S", "SE"],
+    warning: "Rodeada de falésias e rochas; acesso exigente.",
+    bottom: "Rocha",
+    exposure: 0.8,
     minLevel: "Intermédio",
-    summary: "Esquerda consistente virada a norte.",
-    description:
-      "Praia virada a norte que apanha quase toda a ondulação. Tem uma esquerda longa sobre laje e picos sobre areia. Funciona melhor com vento de Sul.",
-    cautions: [
-      "Laje de rocha no pico principal. Atenção na maré vazia.",
-      "Corrente forte para sair quando o mar cresce.",
-    ],
-    schoolId: "mare-viva",
+    partnerId: SOUTH,
+  },
+  {
+    id: "porto-da-areia-sul",
+    name: "Porto da Areia Sul",
+    lat: 39.3545,
+    lon: -9.392,
+    favourableWinds: ["N", "NE"],
+    warning: "Pequena enseada rochosa abrigada do vento Norte.",
+    bottom: "Rocha",
+    exposure: 0.5,
+    minLevel: "Intermédio",
+    partnerId: SOUTH,
   },
   {
     id: "molhe-leste",
-    name: "Molhe Leste",
-    area: "Junto ao porto de Peniche",
-    bottom: "Areia",
-    idealWindDeg: 0,
+    name: "Praia do Molhe Leste",
+    lat: 39.351,
+    lon: -9.374,
+    favourableWinds: ["N", "NW", "NE"],
+    warning: "Onda tubular rápida junto ao molhe; recomendada a surfistas experientes.",
     exposure: 0.6,
-    minLevel: "Iniciante",
-    summary: "Direita abrigada junto ao molhe.",
-    description:
-      "Direita que quebra encostada ao molhe do porto, abrigada do vento de Norte. Boa opção quando Supertubos está grande demais.",
-    cautions: [
-      "Corrente junto ao molhe. Não te aproximes das pedras.",
-      "Pico pequeno, fica cheio depressa.",
-    ],
-    schoolId: "supertubos-surf-academy",
+    minLevel: "Avançado",
+    partnerId: SOUTH,
+  },
+  {
+    id: "supertubos",
+    name: "Supertubos / Medão Grande",
+    lat: 39.3445,
+    lon: -9.3645,
+    favourableWinds: ["N", "NE", "E"],
+    warning:
+      "Ondas muito fortes e tubulares com rebentação pesada junto à areia (shorebreak); apenas para surfistas experientes.",
+    bottom: "Areia",
+    exposure: 0.9,
+    minLevel: "Avançado",
+    partnerId: SOUTH,
   },
   {
     id: "consolacao",
-    name: "Consolação",
-    area: "Sul de Peniche",
-    bottom: "Rocha",
-    idealWindDeg: 0,
+    name: "Praia da Consolação",
+    lat: 39.3255,
+    lon: -9.3615,
+    favourableWinds: ["N", "NE", "E"],
+    warning: "Lado sul com lajes de rocha e ouriços; lado norte com areal extenso.",
+    bottom: "Areia e rocha",
     exposure: 0.7,
     minLevel: "Intermédio",
-    summary: "Direita longa sobre rocha junto ao forte.",
-    description:
-      "Onda de ponta que quebra sobre rocha junto ao forte, com praia de areia mais a sul. Fica protegida do vento de Norte.",
-    cautions: [
-      "Fundo de rocha com ouriços. Usa botas se puderes.",
-      "Entrada e saída pelas rochas exigem atenção à maré.",
-    ],
-    schoolId: "supertubos-surf-academy",
+    partnerId: SOUTH,
   },
   {
     id: "porto-batel",
-    name: "Porto Batel",
-    area: "Sul da Consolação",
-    bottom: "Areia e rocha",
-    idealWindDeg: 90,
-    exposure: 0.8,
+    name: "Praia de Porto Batel",
+    lat: 39.3165,
+    lon: -9.3565,
+    favourableWinds: ["E", "NE", "SE"],
+    warning:
+      "Baía rochosa abrigada, excelente refúgio quando o mar está gigante nos outros picos.",
+    bottom: "Rocha",
+    exposure: 0.4,
     minLevel: "Intermédio",
-    summary: "Praia tranquila, longe da confusão.",
-    description:
-      "Praia pequena e pouco movimentada, com fundo misto de areia e rocha. Funciona melhor com vento de Este, que sopra de terra.",
-    cautions: [
-      "Praia sem vigilância durante grande parte do ano.",
-      "Rochas escondidas na maré cheia.",
-    ],
-    schoolId: "mare-viva",
+    partnerId: SOUTH,
   },
 ];
 
