@@ -8,6 +8,8 @@ export const INQUIRY_CATEGORIES = [
   "Outro",
 ] as const;
 
+export type InquiryCategory = (typeof INQUIRY_CATEGORIES)[number];
+
 export const inquirySchema = z.object({
   name: z.string().trim().min(1, "Indica o teu nome.").max(100),
   businessName: z.string().trim().min(1, "Indica o nome do negócio.").max(120),

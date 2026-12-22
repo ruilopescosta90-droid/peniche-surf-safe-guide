@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { findTides, SLOTS, type SeaState, type Slot, type TideEvent } from "./surf";
+import { findTides, type SeaState, type TideEvent } from "./surf";
 
 const LAT = 39.35;
 const LON = -9.38;
@@ -40,8 +40,8 @@ export interface SlotConditions extends SeaState {
 export interface Conditions {
   /** Local Peniche time of the reading, HH:MM. */
   updatedAt: string;
-  /** Today's forecast at 08:00, 12:00 and 16:00, Peniche time. */
-  slots: Record<Slot, SlotConditions>;
+  /** Today's forecast hour by hour, Peniche time: index 0 is 00:00, index 23 is 23:00. */
+  hours: SlotConditions[];
   tides: UpcomingTide[];
 }
 
@@ -63,16 +63,14 @@ async function fetchConditions(): Promise<ConditionsResult> {
     const wind = windSchema.parse(await windRes.json());
 
     // Both hourly series start at 00:00 today, Peniche time, so the index is the hour.
-    const slot = (hour: Slot): SlotConditions => ({
+    const hours = Array.from({ length: 24 }, (_, hour): SlotConditions => ({
       waveHeight: at(marine.hourly.wave_height, hour),
       wavePeriod: at(marine.hourly.wave_period, hour),
       swellDirection:
         marine.hourly.swell_wave_direction[hour] ?? at(marine.hourly.wave_direction, hour),
       windSpeed: at(wind.hourly.wind_speed_10m, hour),
       windDirection: at(wind.hourly.wind_direction_10m, hour),
-    });
-    const [s8, s12, s16] = SLOTS.map(slot);
-    if (!s8 || !s12 || !s16) return { ok: false };
+    }));
 
     const nowClock = marine.current.time.slice(11, 16);
     const nowMinutes = Number(nowClock.slice(0, 2)) * 60 + Number(nowClock.slice(3, 5));
@@ -82,7 +80,7 @@ async function fetchConditions(): Promise<ConditionsResult> {
       .slice(0, 4)
       .map((t): UpcomingTide => ({ ...t, day: t.minutes < 1440 ? "Hoje" : "Amanhã" }));
 
-    return { ok: true, data: { updatedAt: nowClock, slots: { 8: s8, 12: s12, 16: s16 }, tides } };
+    return { ok: true, data: { updatedAt: nowClock, hours, tides } };
   } catch {
     return { ok: false };
   }

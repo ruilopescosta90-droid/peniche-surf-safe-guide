@@ -40,32 +40,23 @@ export interface Recommendation {
   level: Level;
   windFit: WindFit;
   localWaveHeight: number;
-  reason: string;
+  reason: ReasonKey;
 }
 
-const SECTORS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"] as const;
-const SECTOR_NAMES = [
-  "Norte",
-  "Nordeste",
-  "Este",
-  "Sudeste",
-  "Sul",
-  "Sudoeste",
-  "Oeste",
-  "Noroeste",
-] as const;
+export type ReasonKey =
+  | "tooBig"
+  | "tooSmall"
+  | "strongBadWind"
+  | "lightWind"
+  | "favourableWind"
+  | "badWind"
+  | "sideWind"
+  | "poorSea";
 
-function sectorIndex(deg: number): number {
+/** Index of the 45-degree compass sector a direction falls in: 0 = north, clockwise. */
+export function sectorIndex(deg: number): number {
   const normalised = ((deg % 360) + 360) % 360;
   return Math.round(normalised / 45) % 8;
-}
-
-export function compassShort(deg: number): string {
-  return SECTORS[sectorIndex(deg)] ?? "N";
-}
-
-export function compassName(deg: number): string {
-  return SECTOR_NAMES[sectorIndex(deg)] ?? "Norte";
 }
 
 /** Smallest angle between two compass directions, 0 to 180. */
@@ -100,16 +91,16 @@ export function recommend(profile: BeachProfile, sea: SeaState): Recommendation 
   const level = levelFor(localWaveHeight, profile.minLevel);
 
   let rating: Rating;
-  let reason: string;
+  let reason: ReasonKey;
   if (localWaveHeight > 3) {
     rating = "Difícil";
-    reason = "Mar muito grande. Só para surfistas experientes.";
+    reason = "tooBig";
   } else if (localWaveHeight < 0.3) {
     rating = "Difícil";
-    reason = "Ondas demasiado pequenas para surfar.";
+    reason = "tooSmall";
   } else if (fit === "desfavorável" && sea.windSpeed >= STRONG_WIND_KMH) {
     rating = "Difícil";
-    reason = "Vento forte e de má direção. Mar desorganizado.";
+    reason = "strongBadWind";
   } else if (
     fit === "favorável" &&
     localWaveHeight >= 0.5 &&
@@ -117,18 +108,10 @@ export function recommend(profile: BeachProfile, sea: SeaState): Recommendation 
     sea.wavePeriod >= 7
   ) {
     rating = "Ideal";
-    reason =
-      sea.windSpeed < LIGHT_WIND_KMH
-        ? "Vento fraco e ondas limpas."
-        : `Vento de ${compassName(sea.windDirection)} favorece esta praia.`;
+    reason = sea.windSpeed < LIGHT_WIND_KMH ? "lightWind" : "favourableWind";
   } else {
     rating = "Médio";
-    reason =
-      fit === "desfavorável"
-        ? "Vento de má direção para esta praia."
-        : fit === "neutro"
-          ? "Vento lateral. Condições aceitáveis."
-          : "Vento bom, mas o mar não está no ponto.";
+    reason = fit === "desfavorável" ? "badWind" : fit === "neutro" ? "sideWind" : "poorSea";
   }
 
   return { rating, level, windFit: fit, localWaveHeight, reason };
@@ -171,20 +154,37 @@ export function formatClock(minutes: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-export const SLOTS = [8, 12, 16] as const;
+export type BathState = "calm" | "currents" | "rough";
+
+/** "Banho / Família": the owner's wave-height limits for swimmers and families. */
+export function bathState(waveHeight: number): BathState {
+  if (waveHeight < 0.8) return "calm";
+  if (waveHeight <= 1.5) return "currents";
+  return "rough";
+}
+
+/** Fixed forecast times of the day, Peniche time; "Agora" is the absence of one. */
+export const SLOTS = [8, 12, 16, 19] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export function slotLabel(slot: Slot): string {
   return `${String(slot).padStart(2, "0")}:00`;
 }
 
-/** The forecast slot closest to a time of day given in hours (14.5 = 14:30). */
-export function nearestSlot(hour: number): Slot {
-  let best: Slot = 8;
-  for (const slot of SLOTS) {
-    if (Math.abs(slot - hour) < Math.abs(best - hour)) best = slot;
-  }
-  return best;
+/** Current time in Peniche (Europe/Lisbon) as HH:MM. */
+export function lisbonClock(now: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Lisbon",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+}
+
+/** The hour of today's hourly forecast closest to an HH:MM clock time. */
+export function nearestHour(clock: string): number {
+  const hours = Number(clock.slice(0, 2)) + Number(clock.slice(3, 5)) / 60;
+  return Number.isFinite(hours) ? Math.min(23, Math.max(0, Math.round(hours))) : 12;
 }
 
 export interface LatLon {
@@ -203,11 +203,13 @@ export function distanceKm(a: LatLon, b: LatLon): number {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
 
-export function formatDistance(km: number): string {
-  const text = km >= 100 ? String(Math.round(km)) : km.toFixed(1).replace(".", ",");
-  return `a ${text} km de ti`;
+export type Decimal = "," | ".";
+
+export function formatNumber(value: number, decimal: Decimal): string {
+  return value.toFixed(1).replace(".", decimal);
 }
 
-export function formatNumber(value: number): string {
-  return value.toFixed(1).replace(".", ",");
+/** Kilometres with one decimal, whole kilometres from 100 km up. */
+export function formatKm(km: number, decimal: Decimal): string {
+  return km >= 100 ? String(Math.round(km)) : formatNumber(km, decimal);
 }

@@ -1,18 +1,14 @@
+import type { Localized } from "./messages";
 import type { BeachProfile, Bottom, LatLon } from "./surf";
 
 export interface Beach extends BeachProfile, LatLon {
   id: string;
   name: string;
-  /** Safety warning for this beach, as given by the owner. */
-  warning: string;
+  /** Safety warning for this beach: Portuguese as given by the owner, plus translations. */
+  warning: Localized;
   /** Only set where the warning says what the bottom is. */
   bottom?: Bottom;
-  /** Recommended partner shown in the beach card. */
-  partnerId: string;
 }
-
-const NORTH = "mare-viva";
-const SOUTH = "supertubos-surf-academy";
 
 /** The 16 beaches of the Peniche council, north to south along the coast. */
 export const BEACHES: Beach[] = [
@@ -22,11 +18,15 @@ export const BEACHES: Beach[] = [
     lat: 39.3915,
     lon: -9.313,
     favourableWinds: ["E", "SE", "S"],
-    warning: "Fundos mistos de areia e rocha; correntes fortes com mar grande.",
+    warning: {
+      pt: "Fundos mistos de areia e rocha; correntes fortes com mar grande.",
+      en: "Mixed sand and rock bottom; strong currents when the sea is big.",
+      fr: "Fonds mixtes de sable et de roche ; courants forts par grosse mer.",
+      es: "Fondos mixtos de arena y roca; corrientes fuertes con mar grande.",
+    },
     bottom: "Areia e rocha",
     exposure: 0.9,
     minLevel: "Intermédio",
-    partnerId: NORTH,
   },
   {
     id: "pico-da-mota",
@@ -34,11 +34,15 @@ export const BEACHES: Beach[] = [
     lat: 39.3835,
     lon: -9.322,
     favourableWinds: ["E", "SE", "S"],
-    warning: "Fundo misto; atenção aos agueiros em dias de ondulação forte.",
+    warning: {
+      pt: "Fundo misto; atenção aos agueiros em dias de ondulação forte.",
+      en: "Mixed bottom; watch for rip currents on days with strong swell.",
+      fr: "Fond mixte ; attention aux courants d'arrachement les jours de forte houle.",
+      es: "Fondo mixto; atención a las corrientes de resaca en días de mar de fondo fuerte.",
+    },
     bottom: "Areia e rocha",
     exposure: 0.9,
     minLevel: "Intermédio",
-    partnerId: NORTH,
   },
   {
     id: "almagreira",
@@ -46,11 +50,15 @@ export const BEACHES: Beach[] = [
     lat: 39.3765,
     lon: -9.3315,
     favourableWinds: ["S", "SE", "E"],
-    warning: "Acesso por terra batida; bancadas de areia e rocha.",
+    warning: {
+      pt: "Acesso por terra batida; bancadas de areia e rocha.",
+      en: "Access by dirt track; sand and rock reefs.",
+      fr: "Accès par piste en terre ; bancs de sable et de roche.",
+      es: "Acceso por pista de tierra; bancos de arena y roca.",
+    },
     bottom: "Areia e rocha",
     exposure: 0.9,
     minLevel: "Intermédio",
-    partnerId: NORTH,
   },
   {
     id: "baleal-norte",
@@ -58,10 +66,14 @@ export const BEACHES: Beach[] = [
     lat: 39.3735,
     lon: -9.3395,
     favourableWinds: ["S", "SE", "E"],
-    warning: "Zona muito procurada por escolas de surf; atenção à multidão na água.",
+    warning: {
+      pt: "Zona muito procurada por escolas de surf; atenção à multidão na água.",
+      en: "Very popular with surf schools; watch out for crowds in the water.",
+      fr: "Zone très fréquentée par les écoles de surf ; attention à la foule dans l'eau.",
+      es: "Zona muy frecuentada por escuelas de surf; atención a la multitud en el agua.",
+    },
     exposure: 0.8,
     minLevel: "Iniciante",
-    partnerId: NORTH,
   },
   {
     id: "lagido",
@@ -69,11 +81,15 @@ export const BEACHES: Beach[] = [
     lat: 39.3755,
     lon: -9.3425,
     favourableWinds: ["S", "SE", "E"],
-    warning: "Bancada de rocha; cuidado na maré vazia.",
+    warning: {
+      pt: "Bancada de rocha; cuidado na maré vazia.",
+      en: "Rock reef; take care at low tide.",
+      fr: "Dalle rocheuse ; prudence à marée basse.",
+      es: "Fondo de roca; cuidado con la marea baja.",
+    },
     bottom: "Rocha",
     exposure: 0.9,
     minLevel: "Intermédio",
-    partnerId: NORTH,
   },
   {
     id: "prainha",
@@ -81,10 +97,14 @@ export const BEACHES: Beach[] = [
     lat: 39.3695,
     lon: -9.3415,
     favourableWinds: ["N", "NE", "NW"],
-    warning: "Baía muito abrigada e segura, ideal para iniciantes e famílias.",
+    warning: {
+      pt: "Baía muito abrigada e segura, ideal para iniciantes e famílias.",
+      en: "Very sheltered, safe bay, ideal for beginners and families.",
+      fr: "Baie très abritée et sûre, idéale pour les débutants et les familles.",
+      es: "Bahía muy resguardada y segura, ideal para principiantes y familias.",
+    },
     exposure: 0.35,
     minLevel: "Iniciante",
-    partnerId: NORTH,
   },
   {
     id: "cantinho-da-baia",
@@ -92,11 +112,15 @@ export const BEACHES: Beach[] = [
     lat: 39.3655,
     lon: -9.3455,
     favourableWinds: ["S", "SW", "SE"],
-    warning: "Fundo de areia extenso e seguro, ideal para aprendizagem.",
+    warning: {
+      pt: "Fundo de areia extenso e seguro, ideal para aprendizagem.",
+      en: "Wide, safe sandy bottom, ideal for learning.",
+      fr: "Fond de sable étendu et sûr, idéal pour apprendre.",
+      es: "Fondo de arena amplio y seguro, ideal para aprender.",
+    },
     bottom: "Areia",
     exposure: 0.5,
     minLevel: "Iniciante",
-    partnerId: NORTH,
   },
   {
     id: "meio-da-baia",
@@ -104,46 +128,62 @@ export const BEACHES: Beach[] = [
     lat: 39.3605,
     lon: -9.3575,
     favourableWinds: ["S", "SW", "SE"],
-    warning: "Areal amplo com picos espalhados; atenção às correntes de retorno.",
+    warning: {
+      pt: "Areal amplo com picos espalhados; atenção às correntes de retorno.",
+      en: "Wide beach with scattered peaks; watch for rip currents.",
+      fr: "Vaste plage avec des pics dispersés ; attention aux courants d'arrachement.",
+      es: "Arenal amplio con picos repartidos; atención a las corrientes de resaca.",
+    },
     bottom: "Areia",
     exposure: 0.65,
     minLevel: "Iniciante",
-    partnerId: NORTH,
   },
   {
     id: "cova-da-alfarroba",
     name: "Praia da Cova da Alfarroba",
-    lat: 39.3575,
-    lon: -9.3665,
+    lat: 39.36048,
+    lon: -9.36404,
     favourableWinds: ["S", "SW", "SE"],
-    warning: "Fundo de areia seguro com bons acessos e apoios de praia.",
+    warning: {
+      pt: "Fundo de areia seguro com bons acessos e apoios de praia.",
+      en: "Safe sandy bottom with good access and beach facilities.",
+      fr: "Fond de sable sûr, avec de bons accès et des services de plage.",
+      es: "Fondo de arena seguro con buenos accesos y servicios de playa.",
+    },
     bottom: "Areia",
     exposure: 0.6,
     minLevel: "Iniciante",
-    partnerId: SOUTH,
   },
   {
     id: "gamboa",
     name: "Praia da Gamboa",
-    lat: 39.3595,
-    lon: -9.3765,
+    lat: 39.363803,
+    lon: -9.372691,
     favourableWinds: ["S", "SW", "SE"],
-    warning: "Zona mais abrigada junto à muralha de Peniche.",
+    warning: {
+      pt: "Zona mais abrigada junto à muralha de Peniche.",
+      en: "More sheltered area next to the Peniche town wall.",
+      fr: "Zone plus abritée près des remparts de Peniche.",
+      es: "Zona más resguardada junto a la muralla de Peniche.",
+    },
     exposure: 0.45,
     minLevel: "Iniciante",
-    partnerId: SOUTH,
   },
   {
     id: "porto-da-areia-norte",
     name: "Porto da Areia Norte",
-    lat: 39.361,
-    lon: -9.3945,
+    lat: 39.368796,
+    lon: -9.377972,
     favourableWinds: ["S", "SE"],
-    warning: "Rodeada de falésias e rochas; acesso exigente.",
+    warning: {
+      pt: "Rodeada de falésias e rochas; acesso exigente.",
+      en: "Surrounded by cliffs and rocks; demanding access.",
+      fr: "Entourée de falaises et de rochers ; accès difficile.",
+      es: "Rodeada de acantilados y rocas; acceso exigente.",
+    },
     bottom: "Rocha",
     exposure: 0.8,
     minLevel: "Intermédio",
-    partnerId: SOUTH,
   },
   {
     id: "porto-da-areia-sul",
@@ -151,22 +191,30 @@ export const BEACHES: Beach[] = [
     lat: 39.3545,
     lon: -9.392,
     favourableWinds: ["N", "NE"],
-    warning: "Pequena enseada rochosa abrigada do vento Norte.",
+    warning: {
+      pt: "Pequena enseada rochosa abrigada do vento Norte.",
+      en: "Small rocky cove sheltered from the north wind.",
+      fr: "Petite crique rocheuse abritée du vent du nord.",
+      es: "Pequeña cala rocosa resguardada del viento norte.",
+    },
     bottom: "Rocha",
     exposure: 0.5,
     minLevel: "Intermédio",
-    partnerId: SOUTH,
   },
   {
     id: "molhe-leste",
     name: "Praia do Molhe Leste",
-    lat: 39.351,
-    lon: -9.374,
+    lat: 39.350077,
+    lon: -9.367004,
     favourableWinds: ["N", "NW", "NE"],
-    warning: "Onda tubular rápida junto ao molhe; recomendada a surfistas experientes.",
+    warning: {
+      pt: "Onda tubular rápida junto ao molhe; recomendada a surfistas experientes.",
+      en: "Fast, hollow wave next to the jetty; recommended for experienced surfers.",
+      fr: "Vague tubulaire rapide près de la jetée ; recommandée aux surfeurs expérimentés.",
+      es: "Ola tubular rápida junto al espigón; recomendada para surfistas con experiencia.",
+    },
     exposure: 0.6,
     minLevel: "Avançado",
-    partnerId: SOUTH,
   },
   {
     id: "supertubos",
@@ -174,12 +222,15 @@ export const BEACHES: Beach[] = [
     lat: 39.3445,
     lon: -9.3645,
     favourableWinds: ["N", "NE", "E"],
-    warning:
-      "Ondas muito fortes e tubulares com rebentação pesada junto à areia (shorebreak); apenas para surfistas experientes.",
+    warning: {
+      pt: "Ondas muito fortes e tubulares com rebentação pesada junto à areia (shorebreak); apenas para surfistas experientes.",
+      en: "Very powerful, hollow waves with a heavy shorebreak close to the sand; experienced surfers only.",
+      fr: "Vagues très puissantes et tubulaires avec un shorebreak violent près du sable ; réservé aux surfeurs expérimentés.",
+      es: "Olas muy fuertes y tubulares con rompiente pesada junto a la arena (shorebreak); solo para surfistas con experiencia.",
+    },
     bottom: "Areia",
     exposure: 0.9,
     minLevel: "Avançado",
-    partnerId: SOUTH,
   },
   {
     id: "consolacao",
@@ -187,11 +238,15 @@ export const BEACHES: Beach[] = [
     lat: 39.3255,
     lon: -9.3615,
     favourableWinds: ["N", "NE", "E"],
-    warning: "Lado sul com lajes de rocha e ouriços; lado norte com areal extenso.",
+    warning: {
+      pt: "Lado sul com lajes de rocha e ouriços; lado norte com areal extenso.",
+      en: "South side with rock slabs and sea urchins; north side with a long sandy beach.",
+      fr: "Côté sud avec des dalles rocheuses et des oursins ; côté nord avec une longue plage de sable.",
+      es: "Lado sur con losas de roca y erizos; lado norte con un arenal extenso.",
+    },
     bottom: "Areia e rocha",
     exposure: 0.7,
     minLevel: "Intermédio",
-    partnerId: SOUTH,
   },
   {
     id: "porto-batel",
@@ -199,15 +254,22 @@ export const BEACHES: Beach[] = [
     lat: 39.3165,
     lon: -9.3565,
     favourableWinds: ["E", "NE", "SE"],
-    warning:
-      "Baía rochosa abrigada, excelente refúgio quando o mar está gigante nos outros picos.",
+    warning: {
+      pt: "Baía rochosa abrigada, excelente refúgio quando o mar está gigante nos outros picos.",
+      en: "Sheltered rocky bay, an excellent refuge when the sea is huge at the other spots.",
+      fr: "Baie rocheuse abritée, excellent refuge quand la mer est énorme sur les autres spots.",
+      es: "Bahía rocosa resguardada, excelente refugio cuando el mar está gigante en los otros picos.",
+    },
     bottom: "Rocha",
     exposure: 0.4,
     minLevel: "Intermédio",
-    partnerId: SOUTH,
   },
 ];
 
 export function getBeach(id: string): Beach | undefined {
   return BEACHES.find((b) => b.id === id);
+}
+
+export function directionsUrl(p: LatLon): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
 }
