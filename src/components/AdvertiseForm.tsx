@@ -102,9 +102,7 @@ export function AdvertiseForm({ open, onOpenChange, beachName }: Props) {
           <div className="py-6 text-center">
             <CircleCheck className="mx-auto size-14 text-rating-ideal" />
             <DialogTitle className="mt-4 text-2xl">{t.form.sentTitle}</DialogTitle>
-            <DialogDescription className="mt-2 text-base">
-              {t.form.sentText}
-            </DialogDescription>
+            <DialogDescription className="mt-2 text-base">{t.form.sentText}</DialogDescription>
             <Button size="xl" className="mt-6 w-full" onClick={() => onOpenChange(false)}>
               {t.form.close}
             </Button>
@@ -113,9 +111,7 @@ export function AdvertiseForm({ open, onOpenChange, beachName }: Props) {
           <>
             <DialogHeader>
               <DialogTitle className="text-xl">{t.form.title}</DialogTitle>
-              <DialogDescription className="text-base">
-                {t.form.description}
-              </DialogDescription>
+              <DialogDescription className="text-base">{t.form.description}</DialogDescription>
             </DialogHeader>
             <form onSubmit={onSubmit} className="grid gap-4" noValidate>
               <div className="grid gap-1.5">

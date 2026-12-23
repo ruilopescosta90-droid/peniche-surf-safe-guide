@@ -11,11 +11,13 @@ import { BEACHES, getBeach } from "@/lib/beaches";
 import { conditionsQuery } from "@/lib/conditions";
 import { useI18n } from "@/lib/i18n";
 import {
+  addDays,
   bathState,
   distanceKm,
   formatKm,
   formatNumber,
   lisbonClock,
+  lisbonDate,
   nearestHour,
   recommend,
   sectorIndex,
@@ -33,6 +35,8 @@ const DESCRIPTION =
 interface PraiasSearch {
   praia?: string;
   hora?: Slot;
+  /** Absent means today; "amanha" shows tomorrow's forecast. */
+  dia?: "amanha";
   vista?: "lista";
 }
 
@@ -43,6 +47,7 @@ export const Route = createFileRoute("/")({
     if (typeof praia === "string" && praia) out.praia = praia;
     const hora = SLOTS.find((s) => s === Number(search["hora"]));
     if (hora) out.hora = hora;
+    if (search["dia"] === "amanha") out.dia = "amanha";
     if (search["vista"] === "lista") out.vista = "lista";
     return out;
   },
@@ -72,11 +77,16 @@ function MapPlaceholder() {
   );
 }
 
-/** "Agora" is the absence of a chosen time; the others are the fixed forecast hours. */
-const OPTIONS: readonly (Slot | "now")[] = ["now", ...SLOTS];
+/**
+ * "Agora" is the absence of a chosen time; the others are the fixed forecast hours.
+ * "Amanhã" / "Hoje" switch the day the hours belong to.
+ */
+type Option = Slot | "now" | "today" | "tomorrow";
+const TODAY_OPTIONS: readonly Option[] = ["now", ...SLOTS, "tomorrow"];
+const TOMORROW_OPTIONS: readonly Option[] = ["today", ...SLOTS];
 
 function Index() {
-  const { data: result } = useSuspenseQuery(conditionsQuery);
+  const { data: result, refetch } = useSuspenseQuery(conditionsQuery);
   const { t, lang } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -87,20 +97,44 @@ function Index() {
 
   // The clock of Peniche (Europe/Lisbon). Until the page is live in the browser it is the
   // time of the forecast the server fetched, so server and browser draw the same first screen.
-  const [liveClock, setLiveClock] = useState<string | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    const tick = () => setLiveClock(lisbonClock(new Date()));
+    const tick = () => setNow(new Date());
     tick();
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
-  const nowClock = liveClock ?? (result.ok ? result.data.updatedAt : "12:00");
+  const nowClock = now ? lisbonClock(now) : result.ok ? result.data.updatedAt : "12:00";
+  const todayDate = now
+    ? lisbonDate(now)
+    : result.ok && result.data.date
+      ? result.data.date
+      : lisbonDate(new Date());
 
-  // No chosen time means "Agora", which is also how the app always opens.
-  const chosen = search.hora;
-  const hour = chosen ?? nearestHour(nowClock);
+  // A forecast kept from yesterday (the app stayed open past midnight) has its hours shifted
+  // by a day: fetch a fresh one, once per day, never in a loop.
+  const refetchedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!now || !result.ok || !result.data.date) return;
+    const today = lisbonDate(now);
+    if (result.data.date !== today && refetchedFor.current !== today) {
+      refetchedFor.current = today;
+      void refetch();
+    }
+  }, [now, result, refetch]);
+
+  // No chosen time means "Agora", which is also how the app always opens. Tomorrow has no
+  // "now", so it opens on the morning.
+  const tomorrow = search.dia === "amanha";
+  const chosen: Slot | undefined = tomorrow ? (search.hora ?? 8) : search.hora;
+  const hour = (tomorrow ? 24 : 0) + (chosen ?? nearestHour(nowClock));
   const sea = result.ok ? (result.data.hours[hour] ?? null) : null;
-  const whenLabel = chosen ? t.home.forecastAt(slotLabel(chosen)) : t.home.currentAt(nowClock);
+  const whenLabel = tomorrow
+    ? t.home.forecastTomorrowAt(slotLabel(chosen ?? 8))
+    : chosen
+      ? t.home.forecastAt(slotLabel(chosen))
+      : t.home.currentAt(nowClock);
+  const shownDate = tomorrow ? addDays(todayDate, 1) : todayDate;
   const isList = search.vista === "lista";
 
   // Keep the picked time in view when the bar scrolls sideways on a small phone.
@@ -110,7 +144,7 @@ function Index() {
     if (!box || !active) return;
     const left = active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2;
     box.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-  }, [chosen]);
+  }, [chosen, tomorrow]);
 
   const rows = useMemo(() => {
     const list = BEACHES.map((beach) => ({
@@ -148,12 +182,16 @@ function Index() {
       resetScroll: false,
     });
 
-  const setSlot = (next: Slot | "now") =>
+  const pick = (option: Option) =>
     void navigate({
       to: ".",
       search: (prev) => {
-        const { hora: _old, ...rest } = prev;
-        return next === "now" ? rest : { ...rest, hora: next };
+        const { hora: _hora, dia: _dia, ...rest } = prev;
+        if (option === "now") return rest;
+        if (option === "tomorrow")
+          return { ...rest, ...(prev.hora ? { hora: prev.hora } : {}), dia: "amanha" as const };
+        if (option === "today") return { ...rest, ...(prev.hora ? { hora: prev.hora } : {}) };
+        return { ...rest, hora: option, ...(prev.dia ? { dia: prev.dia } : {}) };
       },
       replace: true,
       resetScroll: false,
@@ -202,20 +240,30 @@ function Index() {
           aria-label={t.home.slotsLabel}
           className="relative flex snap-x gap-1 overflow-x-auto scroll-smooth rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {OPTIONS.map((option) => {
+          {(tomorrow ? TOMORROW_OPTIONS : TODAY_OPTIONS).map((option) => {
+            const isDay = option === "today" || option === "tomorrow";
             const active = option === "now" ? chosen === undefined : option === chosen;
+            const label =
+              option === "now"
+                ? t.home.now
+                : option === "today"
+                  ? `‹ ${t.home.today}`
+                  : option === "tomorrow"
+                    ? `${t.home.tomorrow} ›`
+                    : slotLabel(option);
             return (
               <button
                 key={option}
                 type="button"
-                aria-pressed={active}
-                onClick={() => setSlot(option)}
+                aria-pressed={isDay ? undefined : active}
+                onClick={() => pick(option)}
                 className={cn(
                   "h-11 min-w-[4.75rem] shrink-0 snap-start rounded-full px-3 text-base font-bold transition-colors",
                   active ? "bg-primary text-primary-foreground" : "text-foreground",
+                  isDay && "text-muted-foreground",
                 )}
               >
-                {option === "now" ? t.home.now : slotLabel(option)}
+                {label}
               </button>
             );
           })}
@@ -254,7 +302,16 @@ function Index() {
             </span>
           </>
         ) : (
-          t.home.noForecast
+          <>
+            {t.home.noForecast}{" "}
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="pointer-events-auto font-bold underline underline-offset-4"
+            >
+              {t.home.retry}
+            </button>
+          </>
         )}
       </p>
       <LanguageSwitcher tone="floating" className="pointer-events-auto" />
@@ -356,6 +413,8 @@ function Index() {
       <BeachSheet
         beach={selected}
         whenLabel={whenLabel}
+        date={shownDate}
+        dayLabel={tomorrow ? t.home.tomorrow : t.home.today}
         sea={sea}
         rec={selectedRow?.rec ?? null}
         distance={selectedRow?.distance ?? null}

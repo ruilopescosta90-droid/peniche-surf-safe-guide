@@ -181,6 +181,23 @@ export function lisbonClock(now: Date): string {
   }).format(now);
 }
 
+/** Today's date in Peniche (Europe/Lisbon) as YYYY-MM-DD. */
+export function lisbonDate(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Lisbon",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/** A YYYY-MM-DD date moved by a number of days. */
+export function addDays(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const moved = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + days));
+  return moved.toISOString().slice(0, 10);
+}
+
 /** The hour of today's hourly forecast closest to an HH:MM clock time. */
 export function nearestHour(clock: string): number {
   const hours = Number(clock.slice(0, 2)) + Number(clock.slice(3, 5)) / 60;

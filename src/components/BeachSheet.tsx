@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Megaphone, Navigation, Timer, TriangleAlert, Waves, Wind } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { BathingCard } from "@/components/BathingCard";
 import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
@@ -14,6 +15,10 @@ interface Props {
   beach: Beach | null;
   /** "Condições atuais • 09:35" or "Previsão das 12:00". */
   whenLabel: string;
+  /** Peniche date (YYYY-MM-DD) of the forecast being shown, for the season and lifeguard facts. */
+  date: string;
+  /** "Hoje" or "Amanhã", in the visitor's language. */
+  dayLabel: string;
   sea: SlotConditions | null;
   rec: Recommendation | null;
   distance: number | null;
@@ -32,7 +37,16 @@ function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: s
   );
 }
 
-export function BeachSheet({ beach, whenLabel, sea, rec, distance, onClose }: Props) {
+export function BeachSheet({
+  beach,
+  whenLabel,
+  date,
+  dayLabel,
+  sea,
+  rec,
+  distance,
+  onClose,
+}: Props) {
   const { t, lang } = useI18n();
   const short = (deg: number) => t.compassShort[sectorIndex(deg)] ?? "";
 
@@ -102,6 +116,8 @@ export function BeachSheet({ beach, whenLabel, sea, rec, distance, onClose }: Pr
               </p>
               <p className="mt-1 text-base">{beach.warning[lang]}</p>
             </div>
+
+            <BathingCard beachId={beach.id} date={date} dayLabel={dayLabel} />
 
             <Button asChild size="xl" className="mt-4 w-full">
               <a href={directionsUrl(beach)} target="_blank" rel="noopener noreferrer">

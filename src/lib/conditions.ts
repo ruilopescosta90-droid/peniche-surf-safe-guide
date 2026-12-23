@@ -40,7 +40,9 @@ export interface SlotConditions extends SeaState {
 export interface Conditions {
   /** Local Peniche time of the reading, HH:MM. */
   updatedAt: string;
-  /** Today's forecast hour by hour, Peniche time: index 0 is 00:00, index 23 is 23:00. */
+  /** Peniche date (YYYY-MM-DD) the first hour belongs to, so a stale reading can be spotted. */
+  date: string;
+  /** Today and tomorrow hour by hour, Peniche time: index 0 is today 00:00, index 47 is tomorrow 23:00. */
   hours: SlotConditions[];
   tides: UpcomingTide[];
 }
@@ -56,14 +58,15 @@ function at(series: (number | null)[], index: number): number {
 async function fetchConditions(): Promise<ConditionsResult> {
   try {
     const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&current=wave_height&hourly=wave_height,wave_period,wave_direction,swell_wave_direction,sea_level_height_msl&timezone=Europe%2FLisbon&forecast_days=3`;
-    const windUrl = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=wind_speed_10m,wind_direction_10m&timezone=Europe%2FLisbon&forecast_days=1`;
+    const windUrl = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=wind_speed_10m,wind_direction_10m&timezone=Europe%2FLisbon&forecast_days=2`;
     const [marineRes, windRes] = await Promise.all([fetch(marineUrl), fetch(windUrl)]);
     if (!marineRes.ok || !windRes.ok) return { ok: false };
     const marine = marineSchema.parse(await marineRes.json());
     const wind = windSchema.parse(await windRes.json());
 
-    // Both hourly series start at 00:00 today, Peniche time, so the index is the hour.
-    const hours = Array.from({ length: 24 }, (_, hour): SlotConditions => ({
+    // Both hourly series start at 00:00 today, Peniche time, so the index is the hour
+    // (24 and up are tomorrow).
+    const hours = Array.from({ length: 48 }, (_, hour): SlotConditions => ({
       waveHeight: at(marine.hourly.wave_height, hour),
       wavePeriod: at(marine.hourly.wave_period, hour),
       swellDirection:
@@ -80,7 +83,8 @@ async function fetchConditions(): Promise<ConditionsResult> {
       .slice(0, 4)
       .map((t): UpcomingTide => ({ ...t, day: t.minutes < 1440 ? "Hoje" : "Amanhã" }));
 
-    return { ok: true, data: { updatedAt: nowClock, hours, tides } };
+    const date = marine.hourly.time[0]?.slice(0, 10) ?? "";
+    return { ok: true, data: { updatedAt: nowClock, date, hours, tides } };
   } catch {
     return { ok: false };
   }

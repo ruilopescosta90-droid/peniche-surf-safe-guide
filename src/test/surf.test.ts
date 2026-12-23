@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import { BEACHES, getBeach } from "@/lib/beaches";
+import { APA_WATERS, bathingStatus, seasonDate } from "@/lib/bathing";
 import { detectLang, MESSAGES } from "@/lib/messages";
 import { CATEGORIES, SERVICES } from "@/lib/partners";
 import {
+  addDays,
   bathState,
   distanceKm,
   findTides,
   formatKm,
   lisbonClock,
+  lisbonDate,
   nearestHour,
   recommend,
   SLOTS,
@@ -108,6 +111,55 @@ describe("forecast slots", () => {
     expect(lisbonClock(new Date("2026-12-23T09:35:00Z"))).toBe("09:35");
     expect(lisbonClock(new Date("2026-07-01T08:35:00Z"))).toBe("09:35");
     expect(lisbonClock(new Date("2026-07-01T23:05:00Z"))).toBe("00:05");
+  });
+});
+
+describe("days in Peniche", () => {
+  it("reads the date of Peniche, not the phone's", () => {
+    expect(lisbonDate(new Date("2026-12-23T23:30:00Z"))).toBe("2026-12-23");
+    expect(lisbonDate(new Date("2026-07-01T23:30:00Z"))).toBe("2026-07-02");
+  });
+
+  it("moves a date across month and year ends", () => {
+    expect(addDays("2026-12-23", 1)).toBe("2026-12-24");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-02-28", 1)).toBe("2026-03-01");
+  });
+});
+
+describe("APA bathing season and lifeguards", () => {
+  it("is outside the season today and tomorrow, so no lifeguard is promised", () => {
+    expect(bathingStatus("supertubos", "2026-12-23").kind).toBe("outOfSeason");
+    expect(bathingStatus("supertubos", "2026-12-24").kind).toBe("outOfSeason");
+  });
+
+  it("covers 1 June to 15 September, both days included", () => {
+    expect(bathingStatus("molhe-leste", "2026-05-31").kind).toBe("outOfSeason");
+    expect(bathingStatus("molhe-leste", "2026-06-01").kind).toBe("guarded");
+    expect(bathingStatus("molhe-leste", "2026-09-15").kind).toBe("guarded");
+    expect(bathingStatus("molhe-leste", "2026-09-16").kind).toBe("outOfSeason");
+  });
+
+  it("says Porto da Areia Sul is a bathing water without assured lifeguard cover", () => {
+    expect(bathingStatus("porto-da-areia-sul", "2026-07-15").kind).toBe("unguarded");
+  });
+
+  it("does not claim anything about beaches missing from the official list", () => {
+    for (const id of ["belgas", "pico-da-mota", "almagreira", "lagido", "porto-batel"]) {
+      expect(bathingStatus(id, "2026-07-15").kind, id).toBe("notListed");
+    }
+  });
+
+  it("only maps beaches that exist in the app, to distinct official codes", () => {
+    const ids = Object.keys(APA_WATERS);
+    for (const id of ids) expect(getBeach(id), id).toBeDefined();
+    const codes = ids.map((id) => APA_WATERS[id]?.code);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
+
+  it("writes the season dates in the visitor's language", () => {
+    expect(seasonDate("06-01", "pt-PT")).toBe("1 de junho");
+    expect(seasonDate("09-15", "en")).toBe("September 15");
   });
 });
 
