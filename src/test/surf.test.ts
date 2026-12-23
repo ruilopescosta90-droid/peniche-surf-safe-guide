@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import { BEACHES, getBeach } from "@/lib/beaches";
+import { detectLang, MESSAGES } from "@/lib/messages";
+import { CATEGORIES, SERVICES } from "@/lib/partners";
 import {
+  bathState,
   distanceKm,
   findTides,
-  formatDistance,
-  nearestSlot,
+  formatKm,
+  lisbonClock,
+  nearestHour,
   recommend,
+  SLOTS,
   windFit,
 } from "@/lib/surf";
 
@@ -70,9 +75,9 @@ describe("recommendation", () => {
   });
 
   it("keeps Supertubos and Molhe Leste for experienced surfers", () => {
-    expect(recommend(beach("supertubos"), { ...SEA, waveHeight: 0.8, windDirection: 0 }).level).toBe(
-      "Avançado",
-    );
+    expect(
+      recommend(beach("supertubos"), { ...SEA, waveHeight: 0.8, windDirection: 0 }).level,
+    ).toBe("Avançado");
     expect(recommend(beach("molhe-leste"), { ...SEA, windDirection: 0 }).level).toBe("Avançado");
   });
 
@@ -88,13 +93,30 @@ describe("recommendation", () => {
 });
 
 describe("forecast slots", () => {
-  it("picks the slot closest to the current time", () => {
-    expect(nearestSlot(6)).toBe(8);
-    expect(nearestSlot(9.5)).toBe(8);
-    expect(nearestSlot(10.5)).toBe(12);
-    expect(nearestSlot(13.9)).toBe(12);
-    expect(nearestSlot(14.5)).toBe(16);
-    expect(nearestSlot(23)).toBe(16);
+  it('offers the four day periods after "Agora"', () => {
+    expect([...SLOTS]).toEqual([8, 12, 16, 19]);
+  });
+
+  it('uses the hourly value closest to the current time for "Agora"', () => {
+    expect(nearestHour("09:35")).toBe(10);
+    expect(nearestHour("09:20")).toBe(9);
+    expect(nearestHour("00:10")).toBe(0);
+    expect(nearestHour("23:45")).toBe(23);
+  });
+
+  it("reads the clock of Peniche, not the phone's, in winter and summer", () => {
+    expect(lisbonClock(new Date("2026-12-23T09:35:00Z"))).toBe("09:35");
+    expect(lisbonClock(new Date("2026-07-01T08:35:00Z"))).toBe("09:35");
+    expect(lisbonClock(new Date("2026-07-01T23:05:00Z"))).toBe("00:05");
+  });
+});
+
+describe("Banho / Família", () => {
+  it("is calm under 0,8 m, watch the currents up to 1,5 m, rough above", () => {
+    expect(bathState(0.79)).toBe("calm");
+    expect(bathState(0.8)).toBe("currents");
+    expect(bathState(1.5)).toBe("currents");
+    expect(bathState(1.51)).toBe("rough");
   });
 });
 
@@ -105,9 +127,63 @@ describe("distance", () => {
     expect(km).toBeLessThan(2.3);
   });
 
-  it("writes the distance the Portuguese way", () => {
-    expect(formatDistance(1.84)).toBe("a 1,8 km de ti");
-    expect(formatDistance(312.4)).toBe("a 312 km de ti");
+  it("writes kilometres with the decimal mark of the language", () => {
+    expect(formatKm(1.84, ",")).toBe("1,8");
+    expect(formatKm(1.84, ".")).toBe("1.8");
+    expect(formatKm(312.4, ",")).toBe("312");
+    expect(MESSAGES.pt.home.distance(formatKm(1.84, MESSAGES.pt.decimal))).toBe("a 1,8 km de ti");
+  });
+});
+
+describe("beaches", () => {
+  it("keeps the 16 beaches and the exact coastline coordinates", () => {
+    expect(BEACHES).toHaveLength(16);
+    const at = (id: string) => [beach(id).lat, beach(id).lon];
+    expect(at("molhe-leste")).toEqual([39.350077, -9.367004]);
+    expect(at("cova-da-alfarroba")).toEqual([39.36048, -9.36404]);
+    expect(at("gamboa")).toEqual([39.363803, -9.372691]);
+    expect(at("porto-da-areia-norte")).toEqual([39.368796, -9.377972]);
+  });
+
+  it("lists Praia da Consolação with its position and favourable winds", () => {
+    const c = beach("consolacao");
+    expect([c.lat, c.lon]).toEqual([39.3255, -9.3615]);
+    expect(c.favourableWinds).toEqual(["N", "NE", "E"]);
+  });
+});
+
+describe("languages", () => {
+  it("opens in the phone's language when it is one of the four, else English", () => {
+    expect(detectLang(["fr-CA", "en"])).toBe("fr");
+    expect(detectLang(["de-DE", "es-ES"])).toBe("es");
+    expect(detectLang(["pt-BR"])).toBe("pt");
+    expect(detectLang(["de-DE", "ja"])).toBe("en");
+    expect(detectLang([])).toBe("en");
+  });
+
+  it("translates every beach warning and every text into all four languages", () => {
+    for (const b of BEACHES) {
+      for (const lang of ["pt", "en", "fr", "es"] as const) {
+        expect(b.warning[lang].trim().length, `${b.id} ${lang}`).toBeGreaterThan(0);
+      }
+    }
+    const shape = (v: unknown): unknown =>
+      Array.isArray(v)
+        ? v.map(shape)
+        : v && typeof v === "object"
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shape(x)]))
+          : typeof v;
+    for (const lang of ["en", "fr", "es"] as const) {
+      expect(shape(MESSAGES[lang]), lang).toEqual(shape(MESSAGES.pt));
+    }
+  });
+});
+
+describe("partners", () => {
+  it("has the five essential services, with no invented businesses left", () => {
+    expect(CATEGORIES).toEqual(["escolas", "alojamento", "restaurantes", "mobilidade", "servicos"]);
+    expect(SERVICES).toHaveLength(5);
+    expect(SERVICES.every((x) => x.mapsUrl.startsWith("https://maps.app.goo.gl/"))).toBe(true);
   });
 });
 

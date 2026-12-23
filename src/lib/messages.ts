@@ -20,12 +20,17 @@ export function detectLang(preferred: readonly string[]): Lang {
 }
 
 const pt = {
-  decimal: ",",
+  decimal: "," as "," | ".",
   htmlLang: "pt-PT",
   language: "Idioma",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["Norte", "Nordeste", "Este", "Sudeste", "Sul", "Sudoeste", "Oeste", "Noroeste"],
-  nav: { label: "Navegação principal", beaches: "Praias", safety: "Segurança", partners: "Parceiros" },
+  nav: {
+    label: "Navegação principal",
+    beaches: "Praias",
+    safety: "Segurança",
+    partners: "Parceiros",
+  },
   system: {
     notFoundTitle: "Página não encontrada",
     notFoundText: "Esta página não existe ou foi movida.",
@@ -191,7 +196,16 @@ const en: Messages = {
   htmlLang: "en",
   language: "Language",
   compassShort: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
-  compassName: ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"],
+  compassName: [
+    "North",
+    "North-east",
+    "East",
+    "South-east",
+    "South",
+    "South-west",
+    "West",
+    "North-west",
+  ],
   nav: { label: "Main navigation", beaches: "Beaches", safety: "Safety", partners: "Partners" },
   system: {
     notFoundTitle: "Page not found",
@@ -247,8 +261,7 @@ const en: Messages = {
     period: "Period",
     wind: "Wind",
     swell: "Swell",
-    offshoreNote: (height) =>
-      `Height off Peniche. At this beach we estimate about ${height} m.`,
+    offshoreNote: (height) => `Height off Peniche. At this beach we estimate about ${height} m.`,
     forecastFailed: "We could not load the sea forecast. Try again later.",
     safetyWarning: "Safety warning",
     directions: "Open Directions in Google Maps",
@@ -352,7 +365,12 @@ const fr: Messages = {
   language: "Langue",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest"],
-  nav: { label: "Navigation principale", beaches: "Plages", safety: "Sécurité", partners: "Partenaires" },
+  nav: {
+    label: "Navigation principale",
+    beaches: "Plages",
+    safety: "Sécurité",
+    partners: "Partenaires",
+  },
   system: {
     notFoundTitle: "Page introuvable",
     notFoundText: "Cette page n'existe pas ou a été déplacée.",
@@ -514,7 +532,12 @@ const es: Messages = {
   language: "Idioma",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["norte", "nordeste", "este", "sudeste", "sur", "suroeste", "oeste", "noroeste"],
-  nav: { label: "Navegación principal", beaches: "Playas", safety: "Seguridad", partners: "Socios" },
+  nav: {
+    label: "Navegación principal",
+    beaches: "Playas",
+    safety: "Seguridad",
+    partners: "Socios",
+  },
   system: {
     notFoundTitle: "Página no encontrada",
     notFoundText: "Esta página no existe o se ha movido.",

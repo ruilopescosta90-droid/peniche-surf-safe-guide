@@ -1,20 +1,24 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ClientOnly, createFileRoute, useHydrated } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight, List, LocateFixed, Map as MapIcon } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { BeachSheet } from "@/components/BeachSheet";
-import { RatingBadge } from "@/components/RatingBadge";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { useUserLocation } from "@/hooks/use-user-location";
 import { BEACHES, getBeach } from "@/lib/beaches";
 import { conditionsQuery } from "@/lib/conditions";
+import { useI18n } from "@/lib/i18n";
 import {
-  compassShort,
+  bathState,
   distanceKm,
-  formatDistance,
+  formatKm,
   formatNumber,
-  nearestSlot,
+  lisbonClock,
+  nearestHour,
   recommend,
+  sectorIndex,
   slotLabel,
   SLOTS,
   type Slot,
@@ -24,7 +28,7 @@ import { cn } from "@/lib/utils";
 const BeachMap = lazy(() => import("@/components/BeachMap"));
 
 const DESCRIPTION =
-  "Mapa das 16 praias de Peniche com a previsão de hoje às 08:00, 12:00 e 16:00: ondas, vento, avisos de segurança e distância até ti.";
+  "Mapa das 16 praias de Peniche com as condições agora e a previsão de hoje às 08:00, 12:00, 16:00 e 19:00: ondas, vento, avisos de segurança e distância até ti.";
 
 interface PraiasSearch {
   praia?: string;
@@ -60,31 +64,53 @@ const FLOATING =
   "rounded-full border border-border bg-card/95 text-foreground shadow-card backdrop-blur-md";
 
 function MapPlaceholder() {
+  const { t } = useI18n();
   return (
     <div className="flex h-full items-center justify-center bg-muted text-base font-medium text-muted-foreground">
-      A carregar o mapa...
+      {t.home.loadingMap}
     </div>
   );
 }
 
+/** "Agora" is the absence of a chosen time; the others are the fixed forecast hours. */
+const OPTIONS: readonly (Slot | "now")[] = ["now", ...SLOTS];
+
 function Index() {
   const { data: result } = useSuspenseQuery(conditionsQuery);
+  const { t, lang } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const hydrated = useHydrated();
   const { position, status, retry } = useUserLocation();
   const [recenterTick, setRecenterTick] = useState(0);
   const [wantsCenter, setWantsCenter] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
 
-  // Before the page is live in the browser there is no "now", so start on midday.
-  const [autoSlot, setAutoSlot] = useState<Slot>(12);
+  // The clock of Peniche (Europe/Lisbon). Until the page is live in the browser it is the
+  // time of the forecast the server fetched, so server and browser draw the same first screen.
+  const [liveClock, setLiveClock] = useState<string | null>(null);
   useEffect(() => {
-    const now = new Date();
-    setAutoSlot(nearestSlot(now.getHours() + now.getMinutes() / 60));
+    const tick = () => setLiveClock(lisbonClock(new Date()));
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
   }, []);
-  const slot = search.hora ?? autoSlot;
-  const sea = result.ok ? result.data.slots[slot] : null;
+  const nowClock = liveClock ?? (result.ok ? result.data.updatedAt : "12:00");
+
+  // No chosen time means "Agora", which is also how the app always opens.
+  const chosen = search.hora;
+  const hour = chosen ?? nearestHour(nowClock);
+  const sea = result.ok ? (result.data.hours[hour] ?? null) : null;
+  const whenLabel = chosen ? t.home.forecastAt(slotLabel(chosen)) : t.home.currentAt(nowClock);
   const isList = search.vista === "lista";
+
+  // Keep the picked time in view when the bar scrolls sideways on a small phone.
+  useEffect(() => {
+    const box = scroller.current;
+    const active = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !active) return;
+    const left = active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2;
+    box.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [chosen]);
 
   const rows = useMemo(() => {
     const list = BEACHES.map((beach) => ({
@@ -100,7 +126,7 @@ function Index() {
     () =>
       rows.map(({ beach, rec }) => ({
         id: beach.id,
-        name: beach.name,
+        title: beach.name,
         lat: beach.lat,
         lon: beach.lon,
         rating: rec?.rating ?? null,
@@ -122,10 +148,13 @@ function Index() {
       resetScroll: false,
     });
 
-  const setSlot = (next: Slot) =>
+  const setSlot = (next: Slot | "now") =>
     void navigate({
       to: ".",
-      search: (prev) => ({ ...prev, hora: next }),
+      search: (prev) => {
+        const { hora: _old, ...rest } = prev;
+        return next === "now" ? rest : { ...rest, hora: next };
+      },
       replace: true,
       resetScroll: false,
     });
@@ -159,32 +188,38 @@ function Index() {
 
   const locationHint =
     status === "denied"
-      ? "Localização bloqueada. Ativa-a nas definições do telemóvel para veres as distâncias."
+      ? t.home.locationDenied
       : status === "unavailable"
-        ? "Não foi possível obter a tua localização."
+        ? t.home.locationUnavailable
         : null;
 
   const topBar = (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-      <div
-        role="group"
-        aria-label="Horário da previsão"
-        className={cn(FLOATING, "grid grid-cols-3 gap-1 p-1")}
-      >
-        {SLOTS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={hydrated && s === slot}
-            onClick={() => setSlot(s)}
-            className={cn(
-              "h-11 rounded-full text-base font-bold transition-colors",
-              hydrated && s === slot ? "bg-primary text-primary-foreground" : "text-foreground",
-            )}
-          >
-            {slotLabel(s)}
-          </button>
-        ))}
+      <div className={cn(FLOATING, "min-w-0 p-1")}>
+        <div
+          ref={scroller}
+          role="group"
+          aria-label={t.home.slotsLabel}
+          className="relative flex snap-x gap-1 overflow-x-auto scroll-smooth rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {OPTIONS.map((option) => {
+            const active = option === "now" ? chosen === undefined : option === chosen;
+            return (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSlot(option)}
+                className={cn(
+                  "h-11 min-w-[4.75rem] shrink-0 snap-start rounded-full px-3 text-base font-bold transition-colors",
+                  active ? "bg-primary text-primary-foreground" : "text-foreground",
+                )}
+              >
+                {option === "now" ? t.home.now : slotLabel(option)}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <button
         type="button"
@@ -192,38 +227,54 @@ function Index() {
         className={cn(FLOATING, "flex h-[3.25rem] items-center gap-1.5 px-4 text-sm font-bold")}
       >
         {isList ? <MapIcon className="size-4" /> : <List className="size-4" />}
-        {isList ? "Ver no Mapa" : "Ver em Lista"}
+        {isList ? t.home.mapView : t.home.listView}
       </button>
     </div>
   );
 
+  const compass = (deg: number) => t.compassShort[sectorIndex(deg)] ?? "";
+
   const summary = (
-    <p
-      className={cn(
-        FLOATING,
-        "mt-2 w-fit max-w-full truncate px-4 py-1.5 text-sm font-semibold",
-      )}
-    >
-      {sea
-        ? `Ondas ${formatNumber(sea.waveHeight)} m · ${Math.round(sea.wavePeriod)} s · Vento ${compassShort(sea.windDirection)} ${Math.round(sea.windSpeed)} km/h`
-        : "Previsão do mar indisponível agora"}
-    </p>
+    <div className="mt-2 flex items-start justify-between gap-2">
+      <p
+        className={cn(
+          FLOATING,
+          "min-w-0 rounded-2xl px-4 py-1.5 text-sm font-semibold leading-snug",
+        )}
+      >
+        {sea ? (
+          <>
+            <span className="block truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              {whenLabel}
+            </span>
+            <span className="block truncate">
+              {t.home.waves(formatNumber(sea.waveHeight, t.decimal), Math.round(sea.wavePeriod))}
+              {" · "}
+              {t.home.wind(compass(sea.windDirection), Math.round(sea.windSpeed))}
+            </span>
+          </>
+        ) : (
+          t.home.noForecast
+        )}
+      </p>
+      <LanguageSwitcher tone="floating" className="pointer-events-auto" />
+    </div>
   );
 
   return (
     <main>
-      <h1 className="sr-only">Praias de Peniche</h1>
+      <h1 className="sr-only">{t.home.title}</h1>
 
       {isList ? (
         <div className="px-4 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           {topBar}
           {summary}
           <h2 className="mt-5 px-1 text-xl font-bold">
-            {position ? "Da mais próxima para a mais distante" : "Praias de norte para sul"}
+            {position ? t.home.sortedNear : t.home.sortedNorthSouth}
           </h2>
           {!position && (
             <p className="mt-1 px-1 text-sm text-muted-foreground">
-              {locationHint ?? "Ativa a localização para ordenar as praias pela distância."}
+              {locationHint ?? t.home.enableLocationSort}
             </p>
           )}
           <ul className="mt-3 grid gap-3">
@@ -237,10 +288,17 @@ function Index() {
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-display text-lg font-bold">{beach.name}</span>
-                      {hydrated && rec && <RatingBadge rating={rec.rating} />}
+                      {rec && <RatingBadge rating={rec.rating} />}
                     </span>
+                    {sea && (
+                      <span className="mt-1.5 flex">
+                        <BathBadge state={bathState(sea.waveHeight)} />
+                      </span>
+                    )}
                     <span className="mt-1 block text-sm font-medium text-muted-foreground">
-                      {distance !== null ? formatDistance(distance) : beach.warning}
+                      {distance !== null
+                        ? t.home.distance(formatKm(distance, t.decimal))
+                        : beach.warning[lang]}
                     </span>
                   </span>
                   <ChevronRight className="size-6 shrink-0 text-muted-foreground" />
@@ -260,6 +318,8 @@ function Index() {
                   user={position}
                   recenterTick={recenterTick}
                   onSelect={select}
+                  mapLabel={t.home.mapLabel}
+                  userLabel={t.home.yourLocation}
                 />
               </Suspense>
             </ClientOnly>
@@ -287,7 +347,7 @@ function Index() {
                 "pointer-events-auto flex h-14 items-center gap-2 px-5 text-base font-bold",
               )}
             >
-              <LocateFixed className="size-5 text-user-location" /> Perto de mim
+              <LocateFixed className="size-5 text-user-location" /> {t.home.nearMe}
             </button>
           </div>
         </div>
@@ -295,7 +355,7 @@ function Index() {
 
       <BeachSheet
         beach={selected}
-        slot={slot}
+        whenLabel={whenLabel}
         sea={sea}
         rec={selectedRow?.rec ?? null}
         distance={selectedRow?.distance ?? null}
