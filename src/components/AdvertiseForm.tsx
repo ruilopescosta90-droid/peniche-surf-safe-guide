@@ -10,7 +10,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/lib/i18n";
 import { submitPartnerInquiry } from "@/lib/inquiry.functions";
 import { INQUIRY_CATEGORIES, inquirySchema } from "@/lib/inquiry.schema";
 
@@ -35,9 +35,19 @@ const EMPTY = {
   trap: "",
 };
 
-export function AdvertiseForm() {
-  const [open, setOpen] = useState(false);
-  const [values, setValues] = useState(EMPTY);
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Beach the visitor came from; its name is written into the message. */
+  beachName: string | null;
+}
+
+export function AdvertiseForm({ open, onOpenChange, beachName }: Props) {
+  const { t } = useI18n();
+  const [values, setValues] = useState(() => ({
+    ...EMPTY,
+    message: beachName ? t.form.beachPrefill(beachName) : "",
+  }));
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const submit = useServerFn(submitPartnerInquiry);
@@ -51,7 +61,12 @@ export function AdvertiseForm() {
     if (mutation.isPending) return;
     const parsed = inquirySchema.safeParse(values);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Verifica os campos do formulário.");
+      const field = parsed.error.issues[0]?.path[0];
+      setError(
+        field === "name" || field === "businessName" || field === "email"
+          ? t.form.errors[field]
+          : t.form.errors.other,
+      );
       return;
     }
     setError(null);
@@ -63,10 +78,10 @@ export function AdvertiseForm() {
             setSent(true);
             setValues(EMPTY);
           } else {
-            setError("Não foi possível enviar o pedido. Tenta outra vez.");
+            setError(t.form.errors.failed);
           }
         },
-        onError: () => setError("Não foi possível enviar o pedido. Tenta outra vez."),
+        onError: () => setError(t.form.errors.failed),
       },
     );
   };
@@ -75,44 +90,36 @@ export function AdvertiseForm() {
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        setOpen(next);
+        onOpenChange(next);
         if (!next) {
           setSent(false);
           setError(null);
         }
       }}
     >
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          className="mx-auto block min-h-12 px-4 text-center text-sm font-medium text-muted-foreground underline underline-offset-4"
-        >
-          Tens um negócio em Peniche? Anuncia aqui
-        </button>
-      </DialogTrigger>
       <DialogContent className="max-h-[92dvh] max-w-sm overflow-y-auto rounded-3xl">
         {sent ? (
           <div className="py-6 text-center">
             <CircleCheck className="mx-auto size-14 text-rating-ideal" />
-            <DialogTitle className="mt-4 text-2xl">Pedido enviado</DialogTitle>
+            <DialogTitle className="mt-4 text-2xl">{t.form.sentTitle}</DialogTitle>
             <DialogDescription className="mt-2 text-base">
-              Recebemos o teu pedido com os dados do teu negócio.
+              {t.form.sentText}
             </DialogDescription>
-            <Button size="xl" className="mt-6 w-full" onClick={() => setOpen(false)}>
-              Fechar
+            <Button size="xl" className="mt-6 w-full" onClick={() => onOpenChange(false)}>
+              {t.form.close}
             </Button>
           </div>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl">Anuncia o teu negócio</DialogTitle>
+              <DialogTitle className="text-xl">{t.form.title}</DialogTitle>
               <DialogDescription className="text-base">
-                Deixa os teus dados para apareceres no separador Parceiros.
+                {t.form.description}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={onSubmit} className="grid gap-4" noValidate>
               <div className="grid gap-1.5">
-                <Label htmlFor="inq-name">O teu nome</Label>
+                <Label htmlFor="inq-name">{t.form.name}</Label>
                 <Input
                   id="inq-name"
                   className="h-12 text-base"
@@ -123,7 +130,7 @@ export function AdvertiseForm() {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="inq-business">Nome do negócio</Label>
+                <Label htmlFor="inq-business">{t.form.business}</Label>
                 <Input
                   id="inq-business"
                   className="h-12 text-base"
@@ -134,7 +141,7 @@ export function AdvertiseForm() {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="inq-category">Categoria</Label>
+                <Label htmlFor="inq-category">{t.form.category}</Label>
                 <Select value={values.category} onValueChange={set("category")}>
                   <SelectTrigger id="inq-category" className="h-12 text-base">
                     <SelectValue />
@@ -142,14 +149,14 @@ export function AdvertiseForm() {
                   <SelectContent>
                     {INQUIRY_CATEGORIES.map((c) => (
                       <SelectItem key={c} value={c} className="py-3 text-base">
-                        {c}
+                        {t.form.categories[c]}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="inq-email">Email</Label>
+                <Label htmlFor="inq-email">{t.form.email}</Label>
                 <Input
                   id="inq-email"
                   type="email"
@@ -162,7 +169,7 @@ export function AdvertiseForm() {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="inq-phone">Telefone (opcional)</Label>
+                <Label htmlFor="inq-phone">{t.form.phone}</Label>
                 <Input
                   id="inq-phone"
                   type="tel"
@@ -175,7 +182,7 @@ export function AdvertiseForm() {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="inq-message">Mensagem (opcional)</Label>
+                <Label htmlFor="inq-message">{t.form.message}</Label>
                 <Textarea
                   id="inq-message"
                   className="min-h-24 text-base"
@@ -200,7 +207,7 @@ export function AdvertiseForm() {
                 </p>
               )}
               <Button type="submit" size="xl" disabled={mutation.isPending}>
-                {mutation.isPending ? "A enviar..." : "Enviar pedido"}
+                {mutation.isPending ? t.form.sending : t.form.send}
               </Button>
             </form>
           </>

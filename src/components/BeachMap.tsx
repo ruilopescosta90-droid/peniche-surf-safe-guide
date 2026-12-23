@@ -7,7 +7,8 @@ import type { LatLon, Rating } from "@/lib/surf";
 
 export interface MapBeach extends LatLon {
   id: string;
-  name: string;
+  /** Accessible name of the pin, in the visitor's language. */
+  title: string;
   rating: Rating | null;
 }
 
@@ -18,6 +19,8 @@ interface Props {
   /** Changes each time the map should centre on the user. */
   recenterTick: number;
   onSelect: (id: string) => void;
+  mapLabel: string;
+  userLabel: string;
 }
 
 const CENTER: L.LatLngTuple = [39.365, -9.355];
@@ -34,7 +37,15 @@ function pinIcon(beach: MapBeach, selected: boolean): L.DivIcon {
   });
 }
 
-export default function BeachMap({ beaches, selectedId, user, recenterTick, onSelect }: Props) {
+export default function BeachMap({
+  beaches,
+  selectedId,
+  user,
+  recenterTick,
+  onSelect,
+  mapLabel,
+  userLabel,
+}: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const markers = useRef(new Map<string, L.Marker>());
@@ -67,7 +78,7 @@ export default function BeachMap({ beaches, selectedId, user, recenterTick, onSe
     if (!m) return;
     for (const beach of beaches) {
       const selected = beach.id === selectedId;
-      const title = beach.rating ? `${beach.name}: ${beach.rating}` : beach.name;
+      const title = beach.title;
       let marker = markers.current.get(beach.id);
       if (!marker) {
         marker = L.marker([beach.lat, beach.lon], { title, alt: title, keyboard: true });
@@ -95,8 +106,8 @@ export default function BeachMap({ beaches, selectedId, user, recenterTick, onSe
     }
     if (!userMarker.current) {
       userMarker.current = L.marker([user.lat, user.lon], {
-        title: "A tua localização",
-        alt: "A tua localização",
+        title: userLabel,
+        alt: userLabel,
         interactive: false,
         zIndexOffset: 500,
         icon: L.divIcon({
@@ -109,7 +120,8 @@ export default function BeachMap({ beaches, selectedId, user, recenterTick, onSe
     } else {
       userMarker.current.setLatLng([user.lat, user.lon]);
     }
-  }, [user]);
+    userMarker.current.getElement()?.setAttribute("title", userLabel);
+  }, [user, userLabel]);
 
   useEffect(() => {
     const m = map.current;
@@ -118,5 +130,5 @@ export default function BeachMap({ beaches, selectedId, user, recenterTick, onSe
     m.flyTo([u.lat, u.lon], Math.max(m.getZoom(), 14), { duration: 0.6 });
   }, [recenterTick]);
 
-  return <div ref={el} className="h-full w-full" aria-label="Mapa das praias de Peniche" />;
+  return <div ref={el} className="h-full w-full" aria-label={mapLabel} />;
 }
