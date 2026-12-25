@@ -22,6 +22,68 @@ export function detectLang(preferred: readonly string[]): Lang {
 const pt = {
   decimal: "," as "," | ".",
   htmlLang: "pt-PT",
+  meta: {
+    home: {
+      title: "Mapa das praias de Peniche: surf hoje",
+      description:
+        "Mapa das 16 praias de Peniche com as condições agora e a previsão de hoje às 08:00, 12:00, 16:00 e 19:00: ondas, vento, avisos de segurança e distância até ti.",
+    },
+    safety: {
+      title: "Segurança no mar em Peniche",
+      description:
+        "Segurança balnear em Peniche: fundos de rocha e de areia, como sair de um agueiro, marés de hoje e contactos de emergência.",
+    },
+    partners: {
+      title: "Parceiros e serviços locais em Peniche",
+      description:
+        "Serviços locais em Peniche: lavandarias self-service e parques de autocaravanas, com espaço para escolas de surf, alojamento, restaurantes e rent-a-car.",
+    },
+    privacy: {
+      title: "Política de privacidade",
+      description:
+        "Que dados a app Peniche Surf & Mar trata, para quê e como podes exercer os teus direitos.",
+    },
+  },
+  privacy: {
+    title: "Política de privacidade",
+    link: "Privacidade",
+    back: "Voltar ao mapa",
+    updated: (date: string) => `Última atualização: ${date}`,
+    intro: "Explicamos de forma simples que dados tratamos, para quê e que direitos tens.",
+    sections: [
+      {
+        title: "Quem trata os teus dados",
+        paragraphs: [
+          "A Peniche Surf & Mar é um projeto independente, gerido pelo seu autor. É ele o responsável pelo tratamento dos dados descritos nesta página.",
+        ],
+      },
+      {
+        title: "Que dados tratamos e porquê",
+        paragraphs: [
+          "Localização. Se deres permissão no telemóvel, usamos a tua posição para calcular a distância até às praias. A posição fica no teu dispositivo: não a enviamos nem a guardamos.",
+          "Formulário de parceiros. Se pedires para anunciar o teu negócio, recebemos o nome, o nome do negócio, a categoria, o email, o telefone (opcional) e a mensagem (opcional). Usamo-los só para responder ao teu pedido, com base no teu consentimento. Ficam guardados na base de dados da app e são enviados por email ao responsável. Guardamo-los durante um máximo de 12 meses, para responder e acompanhar uma eventual parceria. Depois eliminamo-los.",
+          "Idioma. Guardamos a tua escolha de idioma no teu dispositivo (cookie e armazenamento local, até 1 ano) para a app abrir na língua certa. Não identifica ninguém.",
+          "Estatísticas. Usamos o Umami para contar visitas e cliques em botões (por exemplo, nos parceiros). Não usa cookies e foi concebido para não identificar pessoas. Respeitamos a opção «Não me rastrear» do teu navegador.",
+        ],
+      },
+      {
+        title: "Serviços externos",
+        paragraphs: [
+          "Para mostrar a previsão, o mapa e os tipos de letra, o teu navegador contacta serviços de terceiros: Open-Meteo (ondas, vento e marés), OpenStreetMap (mapa) e Google Fonts (tipos de letra). Se abrires um link de direções ou de um parceiro, passas para o Google Maps. Estes serviços podem ver o teu endereço IP, como em qualquer página da internet. Não lhes enviamos a tua localização.",
+        ],
+      },
+      {
+        title: "Os teus direitos",
+        paragraphs: [
+          "Podes pedir o acesso, a correção ou a eliminação dos teus dados, opor-te ao tratamento, pedir a limitação ou a portabilidade, e retirar o consentimento a qualquer momento. Se achares que os teus direitos não foram respeitados, podes apresentar queixa à Comissão Nacional de Proteção de Dados (cnpd.pt).",
+        ],
+      },
+    ],
+    contactTitle: "Contacto",
+    contactEmail: (email: string) => `Para exercer os teus direitos, escreve para ${email}.`,
+    contactForm:
+      "Para exercer os teus direitos, usa o formulário «Anuncia aqui» no separador Parceiros e indica o assunto na mensagem.",
+  },
   language: "Idioma",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["Norte", "Nordeste", "Este", "Sudeste", "Sul", "Sudoeste", "Oeste", "Noroeste"],
@@ -67,6 +129,7 @@ const pt = {
     now: "Agora",
     today: "Hoje",
     tomorrow: "Amanhã",
+    dayLabel: "Dia",
     forecastTomorrowAt: (clock: string) => `Previsão de amanhã às ${clock}`,
     retry: "Tentar outra vez",
     currentAt: (clock: string) => `Condições atuais • ${clock}`,
@@ -196,12 +259,16 @@ const pt = {
       email: "Indica um email válido.",
       other: "Verifica os campos do formulário.",
       failed: "Não foi possível enviar o pedido. Tenta outra vez.",
+      consent: "Para enviar, aceita a política de privacidade.",
+      tooMany: "Recebemos muitos pedidos deste email. Tenta mais tarde.",
     },
     sending: "A enviar...",
     send: "Enviar pedido",
     sentTitle: "Pedido enviado",
     sentText: "Recebemos o teu pedido com os dados do teu negócio.",
     close: "Fechar",
+    consentText: "Aceito que os meus dados sejam usados para responderem a este pedido, conforme a",
+    consentLink: "política de privacidade",
   },
 };
 
@@ -210,6 +277,68 @@ export type Messages = typeof pt;
 const en: Messages = {
   decimal: ".",
   htmlLang: "en",
+  meta: {
+    home: {
+      title: "Peniche beaches map: surf today",
+      description:
+        "Map of the 16 beaches of Peniche with conditions now and today's forecast at 08:00, 12:00, 16:00 and 19:00: waves, wind, safety warnings and distance from you.",
+    },
+    safety: {
+      title: "Sea safety in Peniche",
+      description:
+        "Beach safety in Peniche: rock and sand bottoms, how to get out of a rip current, today's tides and emergency contacts.",
+    },
+    partners: {
+      title: "Local partners and services in Peniche",
+      description:
+        "Local services in Peniche: self-service laundries and motorhome parks, with room for surf schools, accommodation, restaurants and car rental.",
+    },
+    privacy: {
+      title: "Privacy policy",
+      description:
+        "What data the Peniche Surf & Mar app handles, why, and how you can use your rights.",
+    },
+  },
+  privacy: {
+    title: "Privacy policy",
+    link: "Privacy",
+    back: "Back to the map",
+    updated: (date) => `Last updated: ${date}`,
+    intro: "We explain in plain words what data we handle, why, and what rights you have.",
+    sections: [
+      {
+        title: "Who handles your data",
+        paragraphs: [
+          "Peniche Surf & Mar is an independent project run by its author, who is responsible for handling the data described on this page.",
+        ],
+      },
+      {
+        title: "What data we handle and why",
+        paragraphs: [
+          "Location. If you allow it on your phone, we use your position to work out the distance to the beaches. The position stays on your device: we do not send it or store it.",
+          "Partner form. If you ask to advertise your business, we receive your name, business name, category, email, phone (optional) and message (optional). We use them only to answer your request, based on your consent. They are kept in the app's database and emailed to the person in charge. We keep them for a maximum of 12 months, to answer and follow up on a possible partnership. After that we delete them.",
+          "Language. We save your language choice on your device (a cookie and local storage, up to 1 year) so the app opens in the right language. It does not identify anyone.",
+          'Statistics. We use Umami to count visits and button clicks (for example, on partners). It uses no cookies and was designed not to identify people. We respect your browser\'s "Do Not Track" setting.',
+        ],
+      },
+      {
+        title: "External services",
+        paragraphs: [
+          "To show the forecast, the map and the fonts, your browser contacts third-party services: Open-Meteo (waves, wind and tides), OpenStreetMap (map) and Google Fonts (fonts). If you open a directions link or a partner link, you move to Google Maps. These services can see your IP address, as on any web page. We do not send them your location.",
+        ],
+      },
+      {
+        title: "Your rights",
+        paragraphs: [
+          "You can ask for access to, correction or deletion of your data, object to its handling, ask for it to be restricted or moved, and withdraw your consent at any time. If you think your rights were not respected, you can complain to the Portuguese data protection authority, the Comissão Nacional de Proteção de Dados (cnpd.pt).",
+        ],
+      },
+    ],
+    contactTitle: "Contact",
+    contactEmail: (email) => `To use your rights, write to ${email}.`,
+    contactForm:
+      'To use your rights, use the "Advertise here" form in the Partners tab and say what it is about in the message.',
+  },
   language: "Language",
   compassShort: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
   compassName: [
@@ -255,6 +384,7 @@ const en: Messages = {
     now: "Now",
     today: "Today",
     tomorrow: "Tomorrow",
+    dayLabel: "Day",
     forecastTomorrowAt: (clock) => `Tomorrow's forecast at ${clock}`,
     retry: "Try again",
     currentAt: (clock) => `Current conditions • ${clock}`,
@@ -381,18 +511,85 @@ const en: Messages = {
       email: "Enter a valid email.",
       other: "Check the form fields.",
       failed: "We could not send your request. Try again.",
+      consent: "To send, accept the privacy policy.",
+      tooMany: "We received many requests from this email. Try again later.",
     },
     sending: "Sending...",
     send: "Send request",
     sentTitle: "Request sent",
     sentText: "We received your request with your business details.",
     close: "Close",
+    consentText: "I agree that my data is used to answer this request, as described in the",
+    consentLink: "privacy policy",
   },
 };
 
 const fr: Messages = {
   decimal: ",",
   htmlLang: "fr",
+  meta: {
+    home: {
+      title: "Carte des plages de Peniche : surf aujourd'hui",
+      description:
+        "Carte des 16 plages de Peniche avec les conditions actuelles et les prévisions du jour à 08:00, 12:00, 16:00 et 19:00 : vagues, vent, alertes de sécurité et distance jusqu'à vous.",
+    },
+    safety: {
+      title: "Sécurité en mer à Peniche",
+      description:
+        "Sécurité à la plage à Peniche : fonds rocheux et sableux, comment sortir d'un courant d'arrachement, marées du jour et contacts d'urgence.",
+    },
+    partners: {
+      title: "Partenaires et services locaux à Peniche",
+      description:
+        "Services locaux à Peniche : laveries en libre-service et aires de camping-cars, avec de la place pour des écoles de surf, hébergements, restaurants et location de voitures.",
+    },
+    privacy: {
+      title: "Politique de confidentialité",
+      description:
+        "Quelles données l'application Peniche Surf & Mar traite, pourquoi, et comment exercer vos droits.",
+    },
+  },
+  privacy: {
+    title: "Politique de confidentialité",
+    link: "Confidentialité",
+    back: "Retour à la carte",
+    updated: (date) => `Dernière mise à jour : ${date}`,
+    intro:
+      "Nous expliquons simplement quelles données nous traitons, pourquoi, et quels sont vos droits.",
+    sections: [
+      {
+        title: "Qui traite vos données",
+        paragraphs: [
+          "Peniche Surf & Mar est un projet indépendant, géré par son auteur, qui est responsable du traitement des données décrites sur cette page.",
+        ],
+      },
+      {
+        title: "Quelles données nous traitons et pourquoi",
+        paragraphs: [
+          "Localisation. Si vous l'autorisez sur votre téléphone, nous utilisons votre position pour calculer la distance jusqu'aux plages. La position reste sur votre appareil : nous ne l'envoyons pas et ne la conservons pas.",
+          "Formulaire partenaires. Si vous demandez à faire connaître votre activité, nous recevons votre nom, le nom de l'entreprise, la catégorie, l'e-mail, le téléphone (facultatif) et le message (facultatif). Nous les utilisons uniquement pour répondre à votre demande, sur la base de votre consentement. Ils sont conservés dans la base de données de l'application et envoyés par e-mail au responsable. Nous les gardons au maximum 12 mois, pour répondre et suivre un éventuel partenariat. Ensuite, nous les supprimons.",
+          "Langue. Nous enregistrons votre choix de langue sur votre appareil (un cookie et le stockage local, jusqu'à 1 an) pour que l'application s'ouvre dans la bonne langue. Cela n'identifie personne.",
+          "Statistiques. Nous utilisons Umami pour compter les visites et les clics sur les boutons (par exemple chez les partenaires). Il n'utilise pas de cookies et a été conçu pour ne pas identifier les personnes. Nous respectons l'option « Ne pas suivre » de votre navigateur.",
+        ],
+      },
+      {
+        title: "Services externes",
+        paragraphs: [
+          "Pour afficher les prévisions, la carte et les polices, votre navigateur contacte des services tiers : Open-Meteo (vagues, vent et marées), OpenStreetMap (carte) et Google Fonts (polices). Si vous ouvrez un lien d'itinéraire ou de partenaire, vous passez sur Google Maps. Ces services peuvent voir votre adresse IP, comme sur n'importe quel site web. Nous ne leur envoyons pas votre localisation.",
+        ],
+      },
+      {
+        title: "Vos droits",
+        paragraphs: [
+          "Vous pouvez demander l'accès, la rectification ou l'effacement de vos données, vous opposer à leur traitement, demander leur limitation ou leur portabilité, et retirer votre consentement à tout moment. Si vous pensez que vos droits n'ont pas été respectés, vous pouvez déposer une plainte auprès de l'autorité portugaise de protection des données, la Comissão Nacional de Proteção de Dados (cnpd.pt).",
+        ],
+      },
+    ],
+    contactTitle: "Contact",
+    contactEmail: (email) => `Pour exercer vos droits, écrivez à ${email}.`,
+    contactForm:
+      "Pour exercer vos droits, utilisez le formulaire « Annoncez ici » de l'onglet Partenaires et indiquez l'objet dans le message.",
+  },
   language: "Langue",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest"],
@@ -434,6 +631,7 @@ const fr: Messages = {
     now: "Maintenant",
     today: "Aujourd'hui",
     tomorrow: "Demain",
+    dayLabel: "Jour",
     forecastTomorrowAt: (clock) => `Prévisions de demain à ${clock}`,
     retry: "Réessayer",
     currentAt: (clock) => `Conditions actuelles • ${clock}`,
@@ -477,9 +675,9 @@ const fr: Messages = {
       "Eau de baignade officielle (APA), mais sans surveillance garantie par un maître-nageur.",
     apaOutOfSeason: "Hors saison balnéaire : aucun maître-nageur n'est garanti.",
     apaNotListed:
-      "Nous n'avons pas trouvé cette plage dans la liste officielle 2026 des eaux de baignade (APA). Vérifie sur place s'il y a une surveillance.",
+      "Nous n'avons pas trouvé cette plage dans la liste officielle 2026 des eaux de baignade (APA). Vérifiez sur place s'il y a une surveillance.",
     apaSeason: (from, to) => `Saison balnéaire 2026 : du ${from} au ${to}.`,
-    apaFlag: "Vérifie toujours le drapeau du jour sur le mât et auprès du maître-nageur.",
+    apaFlag: "Vérifiez toujours le drapeau du jour sur le mât et auprès du maître-nageur.",
     apaLinkWater: "Qualité de l'eau (APA)",
     apaLinkRestrictions: "Déconseils et interdictions de baignade (APA)",
     apaSource: "Source : APA, Portaria 204-A/2026/1. Les dates de 2027 seront publiées par l'APA.",
@@ -564,18 +762,85 @@ const fr: Messages = {
       email: "Indiquez un e-mail valide.",
       other: "Vérifiez les champs du formulaire.",
       failed: "Impossible d'envoyer la demande. Réessayez.",
+      consent: "Pour envoyer, acceptez la politique de confidentialité.",
+      tooMany: "Nous avons reçu beaucoup de demandes de cet e-mail. Réessayez plus tard.",
     },
     sending: "Envoi...",
     send: "Envoyer la demande",
     sentTitle: "Demande envoyée",
     sentText: "Nous avons reçu votre demande avec les informations de votre commerce.",
     close: "Fermer",
+    consentText:
+      "J'accepte que mes données soient utilisées pour répondre à cette demande, conformément à la",
+    consentLink: "politique de confidentialité",
   },
 };
 
 const es: Messages = {
   decimal: ",",
   htmlLang: "es",
+  meta: {
+    home: {
+      title: "Mapa de las playas de Peniche: surf hoy",
+      description:
+        "Mapa de las 16 playas de Peniche con las condiciones ahora y la previsión de hoy a las 08:00, 12:00, 16:00 y 19:00: olas, viento, avisos de seguridad y distancia hasta ti.",
+    },
+    safety: {
+      title: "Seguridad en el mar en Peniche",
+      description:
+        "Seguridad en la playa en Peniche: fondos de roca y de arena, cómo salir de una corriente de resaca, mareas de hoy y contactos de emergencia.",
+    },
+    partners: {
+      title: "Socios y servicios locales en Peniche",
+      description:
+        "Servicios locales en Peniche: lavanderías de autoservicio y áreas de autocaravanas, con espacio para escuelas de surf, alojamiento, restaurantes y alquiler de coches.",
+    },
+    privacy: {
+      title: "Política de privacidad",
+      description:
+        "Qué datos trata la app Peniche Surf & Mar, para qué y cómo puedes ejercer tus derechos.",
+    },
+  },
+  privacy: {
+    title: "Política de privacidad",
+    link: "Privacidad",
+    back: "Volver al mapa",
+    updated: (date) => `Última actualización: ${date}`,
+    intro: "Explicamos de forma sencilla qué datos tratamos, para qué y qué derechos tienes.",
+    sections: [
+      {
+        title: "Quién trata tus datos",
+        paragraphs: [
+          "Peniche Surf & Mar es un proyecto independiente, gestionado por su autor, que es el responsable del tratamiento de los datos descritos en esta página.",
+        ],
+      },
+      {
+        title: "Qué datos tratamos y por qué",
+        paragraphs: [
+          "Ubicación. Si lo permites en tu móvil, usamos tu posición para calcular la distancia hasta las playas. La posición se queda en tu dispositivo: no la enviamos ni la guardamos.",
+          "Formulario de socios. Si pides anunciar tu negocio, recibimos tu nombre, el nombre del negocio, la categoría, el correo, el teléfono (opcional) y el mensaje (opcional). Los usamos solo para responder a tu solicitud, con base en tu consentimiento. Se guardan en la base de datos de la app y se envían por correo al responsable. Los conservamos como máximo 12 meses, para responder y atender una posible colaboración. Después los eliminamos.",
+          "Idioma. Guardamos tu elección de idioma en tu dispositivo (una cookie y el almacenamiento local, hasta 1 año) para que la app se abra en el idioma correcto. No identifica a nadie.",
+          "Estadísticas. Usamos Umami para contar visitas y clics en botones (por ejemplo, en los socios). No usa cookies y está pensado para no identificar a las personas. Respetamos la opción «No rastrear» de tu navegador.",
+        ],
+      },
+      {
+        title: "Servicios externos",
+        paragraphs: [
+          "Para mostrar la previsión, el mapa y las fuentes, tu navegador contacta con servicios de terceros: Open-Meteo (olas, viento y mareas), OpenStreetMap (mapa) y Google Fonts (fuentes). Si abres un enlace de ruta o de un socio, pasas a Google Maps. Estos servicios pueden ver tu dirección IP, como en cualquier página web. No les enviamos tu ubicación.",
+        ],
+      },
+      {
+        title: "Tus derechos",
+        paragraphs: [
+          "Puedes pedir el acceso, la rectificación o la supresión de tus datos, oponerte a su tratamiento, pedir su limitación o portabilidad, y retirar el consentimiento en cualquier momento. Si crees que tus derechos no se han respetado, puedes presentar una reclamación ante la autoridad portuguesa de protección de datos, la Comissão Nacional de Proteção de Dados (cnpd.pt).",
+        ],
+      },
+    ],
+    contactTitle: "Contacto",
+    contactEmail: (email) => `Para ejercer tus derechos, escribe a ${email}.`,
+    contactForm:
+      "Para ejercer tus derechos, usa el formulario «Anúnciate aquí» de la pestaña Socios e indica el asunto en el mensaje.",
+  },
   language: "Idioma",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["norte", "nordeste", "este", "sudeste", "sur", "suroeste", "oeste", "noroeste"],
@@ -621,6 +886,7 @@ const es: Messages = {
     now: "Ahora",
     today: "Hoy",
     tomorrow: "Mañana",
+    dayLabel: "Día",
     forecastTomorrowAt: (clock) => `Previsión de mañana a las ${clock}`,
     retry: "Reintentar",
     currentAt: (clock) => `Condiciones actuales • ${clock}`,
@@ -749,12 +1015,16 @@ const es: Messages = {
       email: "Indica un email válido.",
       other: "Revisa los campos del formulario.",
       failed: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+      consent: "Para enviar, acepta la política de privacidad.",
+      tooMany: "Hemos recibido muchas solicitudes de este correo. Inténtalo más tarde.",
     },
     sending: "Enviando...",
     send: "Enviar solicitud",
     sentTitle: "Solicitud enviada",
     sentText: "Hemos recibido tu solicitud con los datos de tu negocio.",
     close: "Cerrar",
+    consentText: "Acepto que mis datos se usen para responder a esta solicitud, según la",
+    consentLink: "política de privacidad",
   },
 };
 

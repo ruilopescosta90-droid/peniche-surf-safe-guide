@@ -120,7 +120,13 @@ export function BeachSheet({
             <BathingCard beachId={beach.id} date={date} dayLabel={dayLabel} />
 
             <Button asChild size="xl" className="mt-4 w-full">
-              <a href={directionsUrl(beach)} target="_blank" rel="noopener noreferrer">
+              <a
+                href={directionsUrl(beach)}
+                data-umami-event="directions"
+                data-umami-event-beach={beach.id}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Navigation /> {t.sheet.directions}
               </a>
             </Button>
@@ -131,13 +137,23 @@ export function BeachSheet({
               </h3>
               <p className="mt-1 text-base text-foreground/90">{t.sheet.slotText}</p>
               <Button asChild variant="sun" size="xl" className="mt-3 w-full">
-                <Link to="/parceiros" search={{ praia: beach.id }}>
+                <Link
+                  to="/parceiros"
+                  search={{ praia: beach.id }}
+                  data-umami-event="partner-slot-click"
+                  data-umami-event-beach={beach.id}
+                >
                   {t.sheet.slotButton}
                 </Link>
               </Button>
             </section>
 
-            <p className="mt-4 text-center text-xs text-muted-foreground">{t.sheet.dataNote}</p>
+            <p className="mt-4 text-center text-xs text-muted-foreground">
+              {t.sheet.dataNote} ·{" "}
+              <Link to="/privacidade" className="underline underline-offset-2">
+                {t.privacy.link}
+              </Link>
+            </p>
           </div>
         )}
       </DrawerContent>

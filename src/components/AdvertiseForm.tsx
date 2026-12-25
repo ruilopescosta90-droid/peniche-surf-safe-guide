@@ -4,6 +4,7 @@ import { CircleCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { track } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n";
 import { submitPartnerInquiry } from "@/lib/inquiry.functions";
 import { INQUIRY_CATEGORIES, inquirySchema } from "@/lib/inquiry.schema";
@@ -32,8 +34,11 @@ const EMPTY = {
   email: "",
   phone: "",
   message: "",
+  consent: false as boolean,
   trap: "",
 };
+
+type TextKey = Exclude<keyof typeof EMPTY, "consent">;
 
 interface Props {
   open: boolean;
@@ -53,8 +58,7 @@ export function AdvertiseForm({ open, onOpenChange, beachName }: Props) {
   const submit = useServerFn(submitPartnerInquiry);
   const mutation = useMutation({ mutationFn: submit });
 
-  const set = (key: keyof typeof EMPTY) => (value: string) =>
-    setValues((v) => ({ ...v, [key]: value }));
+  const set = (key: TextKey) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -63,7 +67,7 @@ export function AdvertiseForm({ open, onOpenChange, beachName }: Props) {
     if (!parsed.success) {
       const field = parsed.error.issues[0]?.path[0];
       setError(
-        field === "name" || field === "businessName" || field === "email"
+        field === "name" || field === "businessName" || field === "email" || field === "consent"
           ? t.form.errors[field]
           : t.form.errors.other,
       );
@@ -75,10 +79,11 @@ export function AdvertiseForm({ open, onOpenChange, beachName }: Props) {
       {
         onSuccess: (res) => {
           if (res.ok) {
+            track("partner-inquiry-sent", { category: parsed.data.category });
             setSent(true);
             setValues(EMPTY);
           } else {
-            setError(t.form.errors.failed);
+            setError(res.reason === "tooMany" ? t.form.errors.tooMany : t.form.errors.failed);
           }
         },
         onError: () => setError(t.form.errors.failed),
@@ -186,6 +191,28 @@ export function AdvertiseForm({ open, onOpenChange, beachName }: Props) {
                   value={values.message}
                   onChange={(e) => set("message")(e.target.value)}
                 />
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="inq-consent"
+                  className="mt-0.5 size-6"
+                  checked={values.consent}
+                  onCheckedChange={(checked) =>
+                    setValues((v) => ({ ...v, consent: checked === true }))
+                  }
+                />
+                <Label htmlFor="inq-consent" className="text-sm font-normal leading-snug">
+                  {t.form.consentText}{" "}
+                  <a
+                    href="/privacidade"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    {t.form.consentLink}
+                  </a>
+                  .
+                </Label>
               </div>
               <div className="hidden" aria-hidden>
                 <label htmlFor="inq-website">Website</label>

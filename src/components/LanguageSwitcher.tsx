@@ -32,6 +32,8 @@ export function LanguageSwitcher({
           key={l}
           type="button"
           lang={l}
+          data-umami-event="language"
+          data-umami-event-lang={l}
           aria-pressed={l === lang}
           onClick={() => setLang(l)}
           className={cn(

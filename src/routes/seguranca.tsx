@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Anchor, ArrowDown, ArrowUp, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -8,23 +8,12 @@ import { Button } from "@/components/ui/button";
 import { BEACHES } from "@/lib/beaches";
 import { conditionsQuery } from "@/lib/conditions";
 import { useI18n } from "@/lib/i18n";
+import { langOf, pageMeta } from "@/lib/page-meta";
 import { formatClock } from "@/lib/surf";
-
-const DESCRIPTION =
-  "Segurança balnear em Peniche: fundos de rocha e de areia, como sair de um agueiro, marés de hoje e contactos de emergência.";
 
 export const Route = createFileRoute("/seguranca")({
   loader: ({ context }) => context.queryClient.ensureQueryData(conditionsQuery),
-  head: () => ({
-    meta: [
-      { title: "Segurança no mar em Peniche | Peniche Surf & Mar" },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Segurança no mar em Peniche" },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => ({ meta: pageMeta("safety", langOf(matches)) }),
   component: SafetyPage,
 });
 
@@ -41,7 +30,10 @@ function Steps({ items }: { items: string[] }) {
   return (
     <ol className="grid gap-2">
       {items.map((item, i) => (
-        <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl bg-muted p-3">
+        <li
+          key={item}
+          className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl bg-muted p-3"
+        >
           <span className="flex size-8 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground">
             {i + 1}
           </span>
@@ -140,6 +132,12 @@ function SafetyPage() {
           <Steps items={s.ripSteps} />
           <p className="text-sm text-muted-foreground">{s.ripNote}</p>
         </Card>
+
+        <p className="pb-2 text-center">
+          <Link to="/privacidade" className="text-sm font-medium underline underline-offset-4">
+            {t.privacy.link}
+          </Link>
+        </p>
       </div>
     </main>
   );

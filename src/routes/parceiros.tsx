@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -7,10 +7,8 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { getBeach } from "@/lib/beaches";
 import { useI18n } from "@/lib/i18n";
+import { langOf, pageMeta } from "@/lib/page-meta";
 import { CATEGORIES, SERVICES } from "@/lib/partners";
-
-const DESCRIPTION =
-  "Serviços locais em Peniche: lavandarias self-service e parques de autocaravanas, com espaço para escolas de surf, alojamento, restaurantes e rent-a-car.";
 
 interface ParceirosSearch {
   /** Beach whose "Vaga Exclusiva" opened the contact form. */
@@ -22,16 +20,7 @@ export const Route = createFileRoute("/parceiros")({
     const praia = search["praia"];
     return typeof praia === "string" && praia ? { praia } : {};
   },
-  head: () => ({
-    meta: [
-      { title: "Parceiros e serviços locais em Peniche | Peniche Surf & Mar" },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Parceiros e serviços locais em Peniche" },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => ({ meta: pageMeta("partners", langOf(matches)) }),
   component: PartnersPage,
 });
 
@@ -89,7 +78,13 @@ function PartnersPage() {
                       {t.partners.serviceType[service.type]}
                     </p>
                     <Button asChild variant="outline" size="xl" className="mt-3 w-full border-2">
-                      <a href={service.mapsUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={service.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-umami-event="service-maps"
+                        data-umami-event-service={service.name}
+                      >
                         <MapPin /> {t.partners.openMaps}
                       </a>
                     </Button>
@@ -117,6 +112,12 @@ function PartnersPage() {
           {t.partners.advertise}
         </button>
       </div>
+
+      <p className="px-4 pb-6 pt-2 text-center">
+        <Link to="/privacidade" className="text-sm font-medium underline underline-offset-4">
+          {t.privacy.link}
+        </Link>
+      </p>
 
       <AdvertiseForm
         key={beach?.id ?? "geral"}

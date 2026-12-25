@@ -10,6 +10,7 @@ import { useUserLocation } from "@/hooks/use-user-location";
 import { BEACHES, getBeach } from "@/lib/beaches";
 import { conditionsQuery } from "@/lib/conditions";
 import { useI18n } from "@/lib/i18n";
+import { langOf, pageMeta } from "@/lib/page-meta";
 import {
   addDays,
   bathState,
@@ -28,9 +29,6 @@ import {
 import { cn } from "@/lib/utils";
 
 const BeachMap = lazy(() => import("@/components/BeachMap"));
-
-const DESCRIPTION =
-  "Mapa das 16 praias de Peniche com as condições agora e a previsão de hoje às 08:00, 12:00, 16:00 e 19:00: ondas, vento, avisos de segurança e distância até ti.";
 
 interface PraiasSearch {
   praia?: string;
@@ -52,16 +50,7 @@ export const Route = createFileRoute("/")({
     return out;
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(conditionsQuery),
-  head: () => ({
-    meta: [
-      { title: "Mapa das praias de Peniche: surf hoje | Peniche Surf & Mar" },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Mapa das praias de Peniche: surf hoje" },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => ({ meta: pageMeta("home", langOf(matches)) }),
   component: Index,
 });
 
@@ -82,8 +71,9 @@ function MapPlaceholder() {
  * "Amanhã" / "Hoje" switch the day the hours belong to.
  */
 type Option = Slot | "now" | "today" | "tomorrow";
-const TODAY_OPTIONS: readonly Option[] = ["now", ...SLOTS, "tomorrow"];
-const TOMORROW_OPTIONS: readonly Option[] = ["today", ...SLOTS];
+/** The hours row: tomorrow has no "Agora". */
+const TODAY_HOURS: readonly (Slot | "now")[] = ["now", ...SLOTS];
+const TOMORROW_HOURS: readonly (Slot | "now")[] = SLOTS;
 
 function Index() {
   const { data: result, refetch } = useSuspenseQuery(conditionsQuery);
@@ -93,7 +83,6 @@ function Index() {
   const { position, status, retry } = useUserLocation();
   const [recenterTick, setRecenterTick] = useState(0);
   const [wantsCenter, setWantsCenter] = useState(false);
-  const scroller = useRef<HTMLDivElement>(null);
 
   // The clock of Peniche (Europe/Lisbon). Until the page is live in the browser it is the
   // time of the forecast the server fetched, so server and browser draw the same first screen.
@@ -136,15 +125,6 @@ function Index() {
       : t.home.currentAt(nowClock);
   const shownDate = tomorrow ? addDays(todayDate, 1) : todayDate;
   const isList = search.vista === "lista";
-
-  // Keep the picked time in view when the bar scrolls sideways on a small phone.
-  useEffect(() => {
-    const box = scroller.current;
-    const active = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!box || !active) return;
-    const left = active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2;
-    box.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-  }, [chosen, tomorrow]);
 
   const rows = useMemo(() => {
     const list = BEACHES.map((beach) => ({
@@ -232,51 +212,55 @@ function Index() {
         : null;
 
   const topBar = (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-      <div className={cn(FLOATING, "min-w-0 p-1")}>
-        <div
-          ref={scroller}
-          role="group"
-          aria-label={t.home.slotsLabel}
-          className="relative flex snap-x gap-1 overflow-x-auto scroll-smooth rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {(tomorrow ? TOMORROW_OPTIONS : TODAY_OPTIONS).map((option) => {
-            const isDay = option === "today" || option === "tomorrow";
-            const active = option === "now" ? chosen === undefined : option === chosen;
-            const label =
-              option === "now"
-                ? t.home.now
-                : option === "today"
-                  ? `‹ ${t.home.today}`
-                  : option === "tomorrow"
-                    ? `${t.home.tomorrow} ›`
-                    : slotLabel(option);
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <div role="group" aria-label={t.home.dayLabel} className={cn(FLOATING, "flex p-1")}>
+          {(["today", "tomorrow"] as const).map((day) => {
+            const active = (day === "tomorrow") === tomorrow;
             return (
               <button
-                key={option}
+                key={day}
                 type="button"
-                aria-pressed={isDay ? undefined : active}
-                onClick={() => pick(option)}
+                aria-pressed={active}
+                onClick={() => pick(day)}
                 className={cn(
-                  "h-11 min-w-[4.75rem] shrink-0 snap-start rounded-full px-3 text-base font-bold transition-colors",
+                  "h-9 rounded-full px-4 text-sm font-bold transition-colors",
                   active ? "bg-primary text-primary-foreground" : "text-foreground",
-                  isDay && "text-muted-foreground",
                 )}
               >
-                {label}
+                {day === "today" ? t.home.today : t.home.tomorrow}
               </button>
             );
           })}
         </div>
+        <button
+          type="button"
+          onClick={toggleView}
+          className={cn(FLOATING, "flex h-11 items-center gap-1.5 px-4 text-sm font-bold")}
+        >
+          {isList ? <MapIcon className="size-4" /> : <List className="size-4" />}
+          {isList ? t.home.mapView : t.home.listView}
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={toggleView}
-        className={cn(FLOATING, "flex h-[3.25rem] items-center gap-1.5 px-4 text-sm font-bold")}
-      >
-        {isList ? <MapIcon className="size-4" /> : <List className="size-4" />}
-        {isList ? t.home.mapView : t.home.listView}
-      </button>
+      <div role="group" aria-label={t.home.slotsLabel} className={cn(FLOATING, "flex gap-1 p-1")}>
+        {(tomorrow ? TOMORROW_HOURS : TODAY_HOURS).map((option) => {
+          const active = option === "now" ? chosen === undefined : option === chosen;
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={active}
+              onClick={() => pick(option)}
+              className={cn(
+                "h-11 min-w-0 flex-1 rounded-full px-1 text-[15px] font-bold transition-colors",
+                active ? "bg-primary text-primary-foreground" : "text-foreground",
+              )}
+            >
+              {option === "now" ? t.home.now : slotLabel(option)}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 

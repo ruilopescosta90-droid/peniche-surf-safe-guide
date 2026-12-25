@@ -52,6 +52,8 @@ export function BathingCard({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
+              data-umami-event="apa-link"
+              data-umami-event-beach={beachId}
               className="inline-flex min-h-8 items-center gap-1"
             >
               {label} <ExternalLink className="size-3.5" />

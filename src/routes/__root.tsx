@@ -16,6 +16,7 @@ import { BottomNav } from "../components/BottomNav";
 import { I18nProvider, useI18n } from "../lib/i18n";
 import { getLocale } from "../lib/locale.functions";
 import { MESSAGES, type Lang } from "../lib/messages";
+import { SITE } from "../lib/site";
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -116,6 +117,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
+    ],
+    // Umami: counts visits and clicks without cookies. Respects the browser's "Do Not Track".
+    scripts: [
+      {
+        src: SITE.umamiScript,
+        defer: true,
+        "data-website-id": SITE.umamiWebsiteId,
+        "data-do-not-track": "true",
+      },
     ],
   }),
   shellComponent: RootShell,
