@@ -8,6 +8,13 @@
       "when": 1797863054999,
       "tag": "0000_create_partner_inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798203775241,
+      "tag": "0001_admin_roles",
+      "breakpoints": true
     }
   ]
 }
