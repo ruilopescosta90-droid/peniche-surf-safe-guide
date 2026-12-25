@@ -4,7 +4,7 @@ import { ChevronRight, List, LocateFixed, Map as MapIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { BeachSheet } from "@/components/BeachSheet";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { LanguageMenu } from "@/components/LanguageMenu";
 import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { useUserLocation } from "@/hooks/use-user-location";
 import { BEACHES, getBeach } from "@/lib/beaches";
@@ -211,94 +211,90 @@ function Index() {
         ? t.home.locationUnavailable
         : null;
 
-  const topBar = (
-    <div className="grid gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <div role="group" aria-label={t.home.dayLabel} className={cn(FLOATING, "flex p-1")}>
-          {(["today", "tomorrow"] as const).map((day) => {
-            const active = (day === "tomorrow") === tomorrow;
-            return (
-              <button
-                key={day}
-                type="button"
-                aria-pressed={active}
-                onClick={() => pick(day)}
-                className={cn(
-                  "h-9 rounded-full px-4 text-sm font-bold transition-colors",
-                  active ? "bg-primary text-primary-foreground" : "text-foreground",
-                )}
-              >
-                {day === "today" ? t.home.today : t.home.tomorrow}
-              </button>
-            );
-          })}
-        </div>
-        <button
-          type="button"
-          onClick={toggleView}
-          className={cn(FLOATING, "flex h-11 items-center gap-1.5 px-4 text-sm font-bold")}
-        >
-          {isList ? <MapIcon className="size-4" /> : <List className="size-4" />}
-          {isList ? t.home.mapView : t.home.listView}
-        </button>
-      </div>
-      <div role="group" aria-label={t.home.slotsLabel} className={cn(FLOATING, "flex gap-1 p-1")}>
-        {(tomorrow ? TOMORROW_HOURS : TODAY_HOURS).map((option) => {
-          const active = option === "now" ? chosen === undefined : option === chosen;
-          return (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={active}
-              onClick={() => pick(option)}
-              className={cn(
-                "h-11 min-w-0 flex-1 rounded-full px-1 text-[15px] font-bold transition-colors",
-                active ? "bg-primary text-primary-foreground" : "text-foreground",
-              )}
-            >
-              {option === "now" ? t.home.now : slotLabel(option)}
-            </button>
-          );
-        })}
-      </div>
+  const compass = (deg: number) => t.compassShort[sectorIndex(deg)] ?? "";
+
+  const dayToggle = (
+    <div role="group" aria-label={t.home.dayLabel} className={cn(FLOATING, "flex p-1")}>
+      {(["today", "tomorrow"] as const).map((day) => {
+        const active = (day === "tomorrow") === tomorrow;
+        return (
+          <button
+            key={day}
+            type="button"
+            aria-pressed={active}
+            onClick={() => pick(day)}
+            className={cn(
+              "h-9 rounded-full px-3.5 text-sm font-bold transition-colors",
+              active ? "bg-primary text-primary-foreground" : "text-foreground",
+            )}
+          >
+            {day === "today" ? t.home.today : t.home.tomorrow}
+          </button>
+        );
+      })}
     </div>
   );
 
-  const compass = (deg: number) => t.compassShort[sectorIndex(deg)] ?? "";
+  const hours = (
+    <div role="group" aria-label={t.home.slotsLabel} className="flex gap-1">
+      {(tomorrow ? TOMORROW_HOURS : TODAY_HOURS).map((option) => {
+        const active = option === "now" ? chosen === undefined : option === chosen;
+        return (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={active}
+            onClick={() => pick(option)}
+            className={cn(
+              "h-11 min-w-0 flex-1 rounded-full px-1 text-[15px] font-bold transition-colors",
+              active ? "bg-primary text-primary-foreground" : "text-foreground",
+            )}
+          >
+            {option === "now" ? t.home.now : slotLabel(option)}
+          </button>
+        );
+      })}
+    </div>
+  );
 
-  const summary = (
-    <div className="mt-2 flex items-start justify-between gap-2">
-      <p
-        className={cn(
-          FLOATING,
-          "min-w-0 rounded-2xl px-4 py-1.5 text-sm font-semibold leading-snug",
-        )}
-      >
-        {sea ? (
-          <>
-            <span className="block truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              {whenLabel}
-            </span>
-            <span className="block truncate">
-              {t.home.waves(formatNumber(sea.waveHeight, t.decimal), Math.round(sea.wavePeriod))}
-              {" · "}
-              {t.home.wind(compass(sea.windDirection), Math.round(sea.windSpeed))}
-            </span>
-          </>
-        ) : (
-          <>
-            {t.home.noForecast}{" "}
-            <button
-              type="button"
-              onClick={() => void refetch()}
-              className="pointer-events-auto font-bold underline underline-offset-4"
-            >
-              {t.home.retry}
-            </button>
-          </>
-        )}
-      </p>
-      <LanguageSwitcher tone="floating" className="pointer-events-auto" />
+  /**
+   * Everything that sits over the map, kept small: day and language at the two top corners
+   * (the middle of the map stays free), and one card with the hours and the conditions.
+   */
+  const controls = (
+    <div className="grid gap-2">
+      <div className="pointer-events-none flex items-start justify-between gap-2">
+        <div className="pointer-events-auto">{dayToggle}</div>
+        <LanguageMenu className="pointer-events-auto" />
+      </div>
+      <div className={cn(FLOATING, "pointer-events-auto rounded-3xl p-1")}>
+        {hours}
+        <p className="px-3 pb-1 pt-1.5 text-sm font-semibold leading-tight">
+          {sea ? (
+            <>
+              <span className="block truncate text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                {whenLabel}
+              </span>
+              <span className="block truncate">
+                {t.home.waves(formatNumber(sea.waveHeight, t.decimal), Math.round(sea.wavePeriod))}
+                {" · "}
+                {t.home.wind(compass(sea.windDirection), Math.round(sea.windSpeed))}
+              </span>
+            </>
+          ) : (
+            <>
+              {t.home.noForecast}{" "}
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="font-bold underline underline-offset-4"
+              >
+                {t.home.retry}
+              </button>
+            </>
+          )}
+        </p>
+      </div>
     </div>
   );
 
@@ -308,11 +304,22 @@ function Index() {
 
       {isList ? (
         <div className="px-4 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-          {topBar}
-          {summary}
-          <h2 className="mt-5 px-1 text-xl font-bold">
-            {position ? t.home.sortedNear : t.home.sortedNorthSouth}
-          </h2>
+          {controls}
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <h2 className="min-w-0 px-1 text-xl font-bold">
+              {position ? t.home.sortedNear : t.home.sortedNorthSouth}
+            </h2>
+            <button
+              type="button"
+              onClick={toggleView}
+              className={cn(
+                FLOATING,
+                "flex h-10 shrink-0 items-center gap-1.5 px-4 text-sm font-bold",
+              )}
+            >
+              <MapIcon className="size-4" /> {t.home.mapView}
+            </button>
+          </div>
           {!position && (
             <p className="mt-1 px-1 text-sm text-muted-foreground">
               {locationHint ?? t.home.enableLocationSort}
@@ -367,29 +374,40 @@ function Index() {
           </div>
 
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-            <div className="pointer-events-auto mx-auto max-w-md">{topBar}</div>
-            <div className="mx-auto max-w-md">{summary}</div>
+            <div className="mx-auto max-w-md">{controls}</div>
           </div>
 
-          <div className="pointer-events-none absolute right-3 bottom-8 z-10 flex max-w-[16rem] flex-col items-end gap-2">
+          <div className="pointer-events-none absolute right-3 bottom-8 z-10 flex flex-col items-end gap-2">
             {locationHint && wantsCenter && (
               <p
                 role="status"
-                className="rounded-2xl border border-border bg-card/95 p-3 text-sm font-medium shadow-card"
+                className="max-w-[16rem] rounded-2xl border border-border bg-card/95 p-3 text-sm font-medium shadow-card"
               >
                 {locationHint}
               </p>
             )}
-            <button
-              type="button"
-              onClick={nearMe}
-              className={cn(
-                FLOATING,
-                "pointer-events-auto flex h-14 items-center gap-2 px-5 text-base font-bold",
-              )}
-            >
-              <LocateFixed className="size-5 text-user-location" /> {t.home.nearMe}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleView}
+                className={cn(
+                  FLOATING,
+                  "pointer-events-auto flex h-12 items-center gap-1.5 px-4 text-sm font-bold",
+                )}
+              >
+                <List className="size-4" /> {t.home.listShort}
+              </button>
+              <button
+                type="button"
+                onClick={nearMe}
+                className={cn(
+                  FLOATING,
+                  "pointer-events-auto flex h-12 items-center gap-2 px-4 text-sm font-bold",
+                )}
+              >
+                <LocateFixed className="size-5 text-user-location" /> {t.home.nearMe}
+              </button>
+            </div>
           </div>
         </div>
       )}
