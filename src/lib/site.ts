@@ -10,5 +10,5 @@ export const SITE = {
    */
   contactEmail: "ruilopescosta90@gmail.com",
   /** Day the privacy text was last changed (YYYY-MM-DD). */
-  privacyUpdated: "2026-12-24",
+  privacyUpdated: "2026-12-27",
 } as const;
