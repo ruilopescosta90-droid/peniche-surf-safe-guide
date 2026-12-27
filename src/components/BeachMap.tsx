@@ -1,8 +1,9 @@
 // Browser-only: imports Leaflet, so load this module with React.lazy behind <ClientOnly>.
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { isPinExpanded } from "@/lib/map-pins";
 import type { LatLon } from "@/lib/surf";
 
 export type PinTone = "ideal" | "medio" | "dificil" | "none";
@@ -13,8 +14,10 @@ export interface MapBeach extends LatLon {
   title: string;
   /** Short visible state word for the selected activity. */
   label: string;
-  /** Activity glyph shown before the word; meaning never relies on colour alone. */
+  /** Activity glyph shown before the word in the expanded pin. */
   glyph: string;
+  /** Distinct verdict glyph for the compact pin; never colour alone. */
+  stateGlyph: string;
   tone: PinTone;
 }
 
@@ -44,14 +47,21 @@ function escapeHtml(value: string): string {
   );
 }
 
-function pinIcon(beach: MapBeach, selected: boolean): L.DivIcon {
-  const width = selected ? 92 : 84;
-  const height = selected ? 38 : 34;
+function pinIcon(beach: MapBeach, selected: boolean, zoom: number): L.DivIcon {
+  const expanded = isPinExpanded(zoom, selected);
+  // Compact pins keep a 40px invisible touch target around a small visible
+  // marker. Expanded pins are centred on the beach so they do not jump when
+  // crossing the zoom threshold.
+  const width = expanded ? Math.min(118, Math.max(78, beach.label.length * 8 + 34)) : 40;
+  const height = expanded ? 38 : 40;
+  const content = expanded
+    ? `<span aria-hidden="true">${escapeHtml(beach.glyph)}</span><span>${escapeHtml(beach.label)}</span>`
+    : `<span aria-hidden="true">${escapeHtml(beach.stateGlyph)}</span>`;
   return L.divIcon({
     className: "",
     iconSize: [width, height],
-    iconAnchor: [width / 2, height],
-    html: `<span class="beach-pin" data-rating="${beach.tone}" data-selected="${selected}"><span aria-hidden="true">${escapeHtml(beach.glyph)}</span><span>${escapeHtml(beach.label)}</span></span>`,
+    iconAnchor: [width / 2, height / 2],
+    html: `<span class="beach-pin-touch"><span class="beach-pin" data-rating="${beach.tone}" data-selected="${selected}" data-expanded="${expanded}">${content}</span></span>`,
   });
 }
 
@@ -72,11 +82,20 @@ export default function BeachMap({
   onSelectRef.current = onSelect;
   const userRef = useRef(user);
   userRef.current = user;
+  const [zoom, setZoom] = useState(12);
 
   useEffect(() => {
     if (!el.current) return;
-    const m = L.map(el.current, { center: CENTER, zoom: 12, zoomControl: false });
+    const m = L.map(el.current, {
+      center: CENTER,
+      zoom: 12,
+      zoomControl: false,
+      attributionControl: false,
+    });
     L.control.zoom({ position: "bottomleft" }).addTo(m);
+    // Bottom-left keeps attribution clear of the Lista/Perto de mim buttons.
+    L.control.attribution({ position: "bottomleft", prefix: "Leaflet" }).addTo(m);
+    m.on("zoomend", () => setZoom(m.getZoom()));
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap contributors",
@@ -104,7 +123,7 @@ export default function BeachMap({
         marker.addTo(m);
         markers.current.set(beach.id, marker);
       }
-      marker.setIcon(pinIcon(beach, selected));
+      marker.setIcon(pinIcon(beach, selected, zoom));
       marker.setZIndexOffset(selected ? 1000 : 0);
       const node = marker.getElement();
       if (node) {
@@ -112,7 +131,7 @@ export default function BeachMap({
         node.setAttribute("aria-label", title);
       }
     }
-  }, [beaches, selectedId]);
+  }, [beaches, selectedId, zoom]);
 
   useEffect(() => {
     const m = map.current;

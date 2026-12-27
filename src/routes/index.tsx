@@ -13,6 +13,7 @@ import { bathingStatus } from "@/lib/bathing";
 import { BEACHES, getBeach } from "@/lib/beaches";
 import { conditionsQuery } from "@/lib/conditions";
 import { useI18n } from "@/lib/i18n";
+import { bathPinGlyph, surfPinGlyph } from "@/lib/map-pins";
 import { MESSAGES } from "@/lib/messages";
 import { langOf, pageMeta } from "@/lib/page-meta";
 import {
@@ -105,6 +106,7 @@ function Index() {
   const [recenterTick, setRecenterTick] = useState(0);
   const [wantsCenter, setWantsCenter] = useState(false);
   const openedBeachRef = useRef<string | null>(null);
+  const activeTimeButtonRef = useRef<HTMLButtonElement | null>(null);
   const closingBeachRef = useRef<string | null>(null);
   const [storedPrefs, setStoredPrefs] = useState<{
     modo: AppMode | null;
@@ -159,6 +161,12 @@ function Index() {
   const shownDate = tomorrow ? addDays(todayDate, 1) : todayDate;
   const isList = search.vista === "lista";
 
+  // Keep the selected day/hour fully visible when the compact time row scrolls.
+  useEffect(() => {
+    if (isList) return;
+    activeTimeButtonRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [chosen, tomorrow, isList]);
+
   const rows = useMemo(() => {
     const list = BEACHES.map((beach) => ({
       beach,
@@ -182,6 +190,7 @@ function Index() {
             lon: beach.lon,
             label,
             glyph: "◎",
+            stateGlyph: bathPinGlyph(bath?.state),
             tone:
               bath?.state === "good"
                 ? ("ideal" as const)
@@ -203,6 +212,7 @@ function Index() {
           lon: beach.lon,
           label,
           glyph: "≈",
+          stateGlyph: surfPinGlyph(rec?.rating),
           tone:
             rec?.rating === "Ideal"
               ? ("ideal" as const)
@@ -402,7 +412,7 @@ function Index() {
           ]}
         />
       )}
-      <p className="mt-1.5 truncate text-[11px] font-semibold leading-tight text-muted-foreground">
+      <p className="mt-1.5 text-[11px] font-semibold leading-snug text-muted-foreground">
         {mode === "surf" && !levelSlug ? `${t.home.chooseLevel} · ` : ""}
         {t.home.legend}
       </p>
@@ -455,18 +465,19 @@ function Index() {
    */
   const timeBar = (
     <div className={cn(FLOATING, "pointer-events-auto rounded-3xl p-1.5")}>
-      <div className="flex items-center gap-1 overflow-x-auto">
+      <div className="flex snap-x items-center gap-1 overflow-x-auto scroll-px-3 pb-0.5 [mask-image:linear-gradient(to_right,transparent,black_0.5rem,black_calc(100%-0.5rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div role="group" aria-label={t.home.dayLabel} className="flex shrink-0 gap-1">
           {(["today", "tomorrow"] as const).map((day) => {
             const active = (day === "tomorrow") === tomorrow;
             return (
               <button
                 key={day}
+                ref={active ? activeTimeButtonRef : undefined}
                 type="button"
                 aria-pressed={active}
                 onClick={() => pick(day)}
                 className={cn(
-                  "h-9 shrink-0 rounded-full px-2.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "h-9 shrink-0 snap-start whitespace-nowrap rounded-full px-2.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active ? "bg-primary text-primary-foreground" : "text-foreground",
                 )}
               >
@@ -476,17 +487,18 @@ function Index() {
           })}
         </div>
         <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
-        <div role="group" aria-label={t.home.slotsLabel} className="flex min-w-0 flex-1 gap-1">
+        <div role="group" aria-label={t.home.slotsLabel} className="flex shrink-0 gap-1">
           {(tomorrow ? TOMORROW_HOURS : TODAY_HOURS).map((option) => {
             const active = option === "now" ? chosen === undefined : option === chosen;
             return (
               <button
                 key={option}
+                ref={active ? activeTimeButtonRef : undefined}
                 type="button"
                 aria-pressed={active}
                 onClick={() => pick(option)}
                 className={cn(
-                  "h-9 min-w-0 flex-1 shrink-0 rounded-full px-1 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "h-9 shrink-0 snap-start whitespace-nowrap rounded-full px-2.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active ? "bg-primary text-primary-foreground" : "text-foreground",
                 )}
               >
@@ -497,15 +509,26 @@ function Index() {
         </div>
       </div>
       <p
-        className="truncate px-2 pb-0.5 pt-1 text-[13px] font-semibold leading-tight"
+        className="flex flex-wrap items-baseline gap-x-1.5 px-2 pb-0.5 pt-1 text-[13px] font-semibold leading-snug"
         aria-label={whenLabel}
       >
         {sea ? (
           <>
-            <span className="text-muted-foreground">{whenLabel} · </span>
-            {t.home.waves(formatNumber(sea.waveHeight, t.decimal), Math.round(sea.wavePeriod))}
-            {" · "}
-            {t.home.wind(compass(sea.windDirection), Math.round(sea.windSpeed))}
+            <span className="whitespace-nowrap text-muted-foreground">
+              {tomorrow
+                ? `${t.home.tomorrow} ${slotLabel(chosen ?? 8)}`
+                : chosen
+                  ? slotLabel(chosen)
+                  : nowClock}
+              {" ·"}
+            </span>
+            <span className="whitespace-nowrap">
+              {t.home.waves(formatNumber(sea.waveHeight, t.decimal), Math.round(sea.wavePeriod))}
+              {" ·"}
+            </span>
+            <span className="whitespace-nowrap">
+              {t.home.wind(compass(sea.windDirection), Math.round(sea.windSpeed))}
+            </span>
           </>
         ) : (
           <>
