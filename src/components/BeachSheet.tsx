@@ -3,6 +3,7 @@ import { Megaphone, Navigation, Timer, TriangleAlert, Waves, Wind, X } from "luc
 import type { ReactNode } from "react";
 
 import { BeachAerialImage } from "@/components/BeachAerialImage";
+import { BeachFeedback } from "@/components/BeachFeedback";
 import { BathingCard } from "@/components/BathingCard";
 import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { Button } from "@/components/ui/button";
@@ -242,6 +243,18 @@ export function BeachSheet({
                 </Link>
               </Button>
             </section>
+
+            <BeachFeedback
+              key={beach.id}
+              beach={beach}
+              date={date}
+              whenLabel={whenLabel}
+              sea={sea}
+              rec={rec}
+              bath={bath}
+              mode={mode}
+              userLevel={userLevel}
+            />
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
               {t.sheet.dataNote} · {t.home.disclaimer}{" "}
