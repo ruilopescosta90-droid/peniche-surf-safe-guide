@@ -80,6 +80,7 @@ describe("beach card labels", () => {
       renderToString(
         <I18nProvider initial={lang}>
           <RatingBadge rating="Ideal" level="Avançado" />
+          <RatingBadge rating="Sem onda" level="Avançado" />
           <BathBadge state="good" />
           <BathBadge state="caution" />
           <BathBadge state="danger" />
@@ -87,6 +88,8 @@ describe("beach card labels", () => {
       ).replace(/<!-- -->/g, "");
     const pt = html("pt");
     expect(pt).toContain("Surf para Avançado: Ideal");
+    expect(pt).toContain("Sem onda para surf");
+    expect(pt).not.toContain("Surf para Avançado: Sem onda");
     expect(pt).toContain("Banho / Família: Bom");
     expect(pt).toContain("Banho / Família: Precaução");
     expect(pt).toContain("Banho / Família: Perigoso");

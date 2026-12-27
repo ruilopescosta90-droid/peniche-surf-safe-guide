@@ -12,10 +12,14 @@ describe("compact map pins", () => {
   });
 
   it("uses distinct surf glyphs and reserves the check mark for Ideal", () => {
-    const glyphs = (["Ideal", "Médio", "Difícil", "Evitar", "Fraco"] as const).map(surfPinGlyph);
-    expect(new Set(glyphs).size).toBe(glyphs.length);
+    const glyphs = (["Ideal", "Médio", "Difícil", "Evitar", "Fraco", "Sem onda"] as const).map(
+      surfPinGlyph,
+    );
+    expect(new Set(glyphs.slice(0, 5)).size).toBe(5);
     expect(surfPinGlyph("Ideal")).toBe("✓");
     expect(glyphs.slice(1)).not.toContain("✓");
+    expect(surfPinGlyph("Sem onda")).toBe("—");
+    expect(surfPinGlyph("Sem onda")).not.toBe("✓");
     expect(surfPinGlyph(null)).toBe("—");
   });
 
