@@ -27,6 +27,8 @@ export function surfPinGlyph(rating: Rating | null | undefined): string {
       return "⊘";
     case "Fraco":
       return "↓";
+    case "Sem onda":
+      return "—";
     default:
       return "—";
   }

@@ -206,9 +206,12 @@ function Index() {
         const label = rec ? t.rating[rec.rating] : "—";
         return {
           id: beach.id,
-          title: level
-            ? `${beach.name} — ${t.sheet.surfForLevel(t.level[level])}: ${label}`
-            : beach.name,
+          title:
+            rec?.rating === "Sem onda"
+              ? `${beach.name} — ${label}`
+              : level
+                ? `${beach.name} — ${t.sheet.surfForLevel(t.level[level])}: ${label}`
+                : beach.name,
           lat: beach.lat,
           lon: beach.lon,
           label,

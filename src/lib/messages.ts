@@ -139,10 +139,23 @@ const pt = {
     errorText: "Algo correu mal. Tenta outra vez ou volta ao início.",
     retry: "Tentar outra vez",
   },
-  rating: { Ideal: "Ideal", Médio: "Médio", Difícil: "Difícil", Evitar: "Evitar", Fraco: "Fraco" },
+  rating: {
+    Ideal: "Ideal",
+    Médio: "Médio",
+    Difícil: "Difícil",
+    Evitar: "Evitar",
+    Fraco: "Fraco",
+    "Sem onda": "Sem onda para surf",
+  },
   level: { Iniciante: "Iniciante", Intermédio: "Intermédio", Avançado: "Avançado" },
   bath: { good: "Bom", caution: "Precaução", avoid: "Evitar", danger: "Perigoso" },
   reason: {
+    noSurfSpot:
+      "Esta praia quase não tem ondas e não é um spot de surf, mesmo com mar grande ao largo.",
+    conditionalSpot:
+      "Spot ocasional e abrigado: pode funcionar em condições certas, mas confirma no local antes de ir.",
+    swellDirection: "A direção da ondulação não favorece esta praia; a onda chega muito reduzida.",
+    belowSpotMinimum: "Ainda há pouca ondulação ao largo para este spot começar a funcionar.",
     tooBig: "Mar muito grande. Só para surfistas experientes.",
     aboveLevel: "Acima do teu nível nestas condições. Escolhe uma praia mais abrigada.",
     tooSmall: "Ondas demasiado pequenas para surfar.",
@@ -468,10 +481,18 @@ const en: Messages = {
     Difícil: "Difficult",
     Evitar: "Avoid",
     Fraco: "Too small",
+    "Sem onda": "No surf wave",
   },
   level: { Iniciante: "Beginner", Intermédio: "Intermediate", Avançado: "Advanced" },
   bath: { good: "Good", caution: "Caution", avoid: "Avoid", danger: "Dangerous" },
   reason: {
+    noSurfSpot:
+      "This beach has almost no waves and is not a surf spot, even when it is big offshore.",
+    conditionalSpot:
+      "An occasional, sheltered spot: it can work in the right conditions, but check on site before going.",
+    swellDirection:
+      "The swell direction does not favour this beach; the wave arrives much reduced.",
+    belowSpotMinimum: "There is not enough offshore swell yet for this spot to start working.",
     tooBig: "Very big sea. Experienced surfers only.",
     aboveLevel: "Above your level in these conditions. Choose a more sheltered beach.",
     tooSmall: "Waves too small to surf.",
@@ -789,10 +810,19 @@ const fr: Messages = {
     Difícil: "Difficile",
     Evitar: "À éviter",
     Fraco: "Trop petit",
+    "Sem onda": "Pas de vague de surf",
   },
   level: { Iniciante: "Débutant", Intermédio: "Intermédiaire", Avançado: "Avancé" },
   bath: { good: "Bon", caution: "Prudence", avoid: "À éviter", danger: "Dangereux" },
   reason: {
+    noSurfSpot:
+      "Cette plage n’a presque pas de vagues et n’est pas un spot de surf, même par grosse mer au large.",
+    conditionalSpot:
+      "Spot occasionnel et abrité : il peut fonctionner dans les bonnes conditions, mais vérifiez sur place avant d’y aller.",
+    swellDirection:
+      "La direction de la houle ne favorise pas cette plage ; la vague arrive très réduite.",
+    belowSpotMinimum:
+      "La houle au large est encore insuffisante pour que ce spot commence à fonctionner.",
     tooBig: "Mer très grosse. Réservé aux surfeurs expérimentés.",
     aboveLevel: "Au-dessus de votre niveau dans ces conditions. Choisissez une plage plus abritée.",
     tooSmall: "Vagues trop petites pour surfer.",
@@ -1114,10 +1144,19 @@ const es: Messages = {
     Difícil: "Difícil",
     Evitar: "Evitar",
     Fraco: "Pequeño",
+    "Sem onda": "Sin ola para surf",
   },
   level: { Iniciante: "Principiante", Intermédio: "Intermedio", Avançado: "Avanzado" },
   bath: { good: "Bueno", caution: "Precaución", avoid: "Evitar", danger: "Peligroso" },
   reason: {
+    noSurfSpot:
+      "Esta playa casi no tiene olas y no es un spot de surf, aunque haya mar grande mar adentro.",
+    conditionalSpot:
+      "Spot ocasional y resguardado: puede funcionar en las condiciones adecuadas, pero compruébalo en el lugar antes de ir.",
+    swellDirection:
+      "La dirección del mar de fondo no favorece esta playa; la ola llega muy reducida.",
+    belowSpotMinimum:
+      "Todavía hay poco mar de fondo mar adentro para que este spot empiece a funcionar.",
     tooBig: "Mar muy grande. Solo para surfistas con experiencia.",
     aboveLevel: "Por encima de tu nivel en estas condiciones. Elige una playa más resguardada.",
     tooSmall: "Olas demasiado pequeñas para surfear.",

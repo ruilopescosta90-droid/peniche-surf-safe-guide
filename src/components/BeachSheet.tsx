@@ -156,8 +156,13 @@ export function BeachSheet({
                   {t.reason[rec.reason].replace(
                     "{wind}",
                     t.compassName[sectorIndex(sea.windDirection)] ?? "",
-                  )}{" "}
-                  {t.sheet.recommendedLevel}: {t.level[rec.level]}.
+                  )}
+                  {rec.rating !== "Sem onda" && (
+                    <>
+                      {" "}
+                      {t.sheet.recommendedLevel}: {t.level[rec.level]}.
+                    </>
+                  )}
                 </p>
                 <dl className="mt-3 grid grid-cols-2 gap-2">
                   <Stat
@@ -181,9 +186,11 @@ export function BeachSheet({
                     value={`${short(sea.swellDirection)} ${Math.round(sea.swellDirection)}°`}
                   />
                 </dl>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {t.sheet.offshoreNote(formatNumber(rec.localWaveHeight, t.decimal))}
-                </p>
+                {rec.rating !== "Sem onda" && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {t.sheet.offshoreNote(formatNumber(rec.localWaveHeight, t.decimal))}
+                  </p>
+                )}
               </>
             ) : (
               <div className="mt-3 rounded-2xl bg-muted p-3 text-base" role="alert">

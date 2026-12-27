@@ -1,6 +1,10 @@
 // Surf recommendation rules for the Peniche beaches. Pure functions, no I/O.
 
-export type Rating = "Ideal" | "Médio" | "Difícil" | "Evitar" | "Fraco";
+export type Rating = "Ideal" | "Médio" | "Difícil" | "Evitar" | "Fraco" | "Sem onda";
+/** Whether a beach is an established surf break, only works in narrower conditions, or has no surf wave. */
+export type SurfSpotKind = "regular" | "conditional" | "none";
+/** How much open-sea swell reaches the bathing area, independent of surf quality. */
+export type BathShelter = "verySheltered" | "sheltered" | "moderate" | "exposed" | "veryExposed";
 export type Level = "Iniciante" | "Intermédio" | "Avançado";
 export type WindFit = "favorável" | "neutro" | "desfavorável";
 export type Bottom = "Areia" | "Rocha" | "Areia e rocha";
@@ -22,10 +26,26 @@ const SECTOR_DEG: Record<Sector, number> = {
 export interface BeachProfile {
   /** Directions the wind should blow FROM for this beach to work best. */
   favourableWinds: Sector[];
-  /** Share of the open-sea wave height that reaches the beach (0 to 1). */
-  exposure: number;
+  /**
+   * Share of the open-sea wave height used only for the bathing estimate (0 to 1).
+   * Deliberately separate from surfExposure: a sheltered cove can be good for
+   * swimming and have no surf, while a surf break can be poor for bathing.
+   */
+  bathExposure: number;
+  /** Audited shelter class for bathing; see the validation note for sources/confidence. */
+  bathShelter: BathShelter;
+  /** Broad swell directions (FROM) that can reach the bathing area. */
+  bathSwellFrom: Sector[];
   /** Lowest level this beach suits, whatever the sea is doing. */
   minLevel: Level;
+  /** Established break, conditional/occasional break, or no surf wave. */
+  surfKind: SurfSpotKind;
+  /** Broad swell directions (FROM) that can reach the break; empty for non-surf beaches. */
+  swellFrom: Sector[];
+  /** Surf-only share of offshore height before swell-direction sheltering. */
+  surfExposure: number;
+  /** Minimum offshore height for this break to plausibly start working. */
+  minOffshoreM?: number;
 }
 
 export interface SeaState {
@@ -33,6 +53,8 @@ export interface SeaState {
   wavePeriod: number;
   windSpeed: number;
   windDirection: number;
+  /** Direction the swell comes FROM, when the forecast provides it. */
+  swellDirection?: number;
 }
 
 export interface Recommendation {
@@ -44,6 +66,10 @@ export interface Recommendation {
 }
 
 export type ReasonKey =
+  | "noSurfSpot"
+  | "conditionalSpot"
+  | "swellDirection"
+  | "belowSpotMinimum"
   | "aboveLevel"
   | "tooBig"
   | "tooSmall"
@@ -98,21 +124,53 @@ function levelFor(localWave: number, minLevel: Level): Level {
   return LEVELS.indexOf(bySea) >= LEVELS.indexOf(minLevel) ? bySea : minLevel;
 }
 
+/**
+ * Broad, provisional swell-window sheltering. The forecast is one offshore
+ * point for every beach, so direction can only discount the estimate; it
+ * never creates a wave at a beach classified as having no surf break.
+ * TODO: validate windows/factors with local surf schools and lifeguards.
+ */
+export function swellDirectionFactor(profile: BeachProfile, swellDirection?: number): number {
+  if (profile.surfKind === "none") return 0;
+  if (swellDirection === undefined || profile.swellFrom.length === 0) return 1;
+  const diff = Math.min(...profile.swellFrom.map((w) => angleDiff(SECTOR_DEG[w], swellDirection)));
+  if (diff <= 45) return 1;
+  if (diff <= 90) return 0.65;
+  return 0.35;
+}
+
 export function recommend(
   profile: BeachProfile,
   sea: SeaState,
   userLevel?: Level | null,
 ): Recommendation {
-  const localWaveHeight = Math.round(sea.waveHeight * profile.exposure * 10) / 10;
+  const directionFactor = swellDirectionFactor(profile, sea.swellDirection);
+  const surfExposure = profile.surfExposure;
+  const localWaveHeight =
+    profile.surfKind === "none"
+      ? 0
+      : Math.round(sea.waveHeight * surfExposure * directionFactor * 10) / 10;
   const fit = windFit(profile, sea.windDirection, sea.windSpeed);
   const level = levelFor(localWaveHeight, profile.minLevel);
+  const swellOutsideWindow = directionFactor <= 0.35;
+  const belowSpotMinimum =
+    profile.minOffshoreM !== undefined && sea.waveHeight < profile.minOffshoreM;
 
   let rating: Rating;
   let reason: ReasonKey;
-  if (localWaveHeight < SURF_THRESHOLDS.tooSmallLocalM) {
+  if (profile.surfKind === "none") {
+    // Confirmed non-break: offshore height must never be multiplied into a
+    // surf verdict here. Bathing is assessed separately and unchanged.
+    rating = "Sem onda";
+    reason = "noSurfSpot";
+  } else if (belowSpotMinimum || localWaveHeight < SURF_THRESHOLDS.tooSmallLocalM) {
     // Too small is disappointing, not dangerous: keep it distinct from "Difícil".
     rating = "Fraco";
-    reason = "tooSmall";
+    reason = belowSpotMinimum
+      ? "belowSpotMinimum"
+      : swellOutsideWindow
+        ? "swellDirection"
+        : "tooSmall";
   } else if (userLevel && LEVELS.indexOf(userLevel) < LEVELS.indexOf(level)) {
     rating = "Evitar";
     reason = "aboveLevel";
@@ -123,6 +181,8 @@ export function recommend(
     rating = "Difícil";
     reason = "strongBadWind";
   } else if (
+    profile.surfKind === "regular" &&
+    !swellOutsideWindow &&
     fit === "favorável" &&
     localWaveHeight >= SURF_THRESHOLDS.idealMinLocalM &&
     localWaveHeight <= SURF_THRESHOLDS.idealMaxLocalM &&
@@ -131,8 +191,19 @@ export function recommend(
     rating = "Ideal";
     reason = sea.windSpeed < LIGHT_WIND_KMH ? "lightWind" : "favourableWind";
   } else {
+    // Conditional/occasional breaks are capped at Médio: one offshore point
+    // plus a fixed factor is not evidence enough to promise Ideal there.
     rating = "Médio";
-    reason = fit === "desfavorável" ? "badWind" : fit === "neutro" ? "sideWind" : "poorSea";
+    reason =
+      profile.surfKind === "conditional"
+        ? "conditionalSpot"
+        : swellOutsideWindow
+          ? "swellDirection"
+          : fit === "desfavorável"
+            ? "badWind"
+            : fit === "neutro"
+              ? "sideWind"
+              : "poorSea";
   }
 
   return { rating, level, windFit: fit, localWaveHeight, reason };
@@ -185,7 +256,8 @@ export function formatClock(minutes: number): string {
 
 export type BathState = "good" | "caution" | "avoid" | "danger";
 export type BathingCover = "guarded" | "unguarded" | "outOfSeason" | "notListed";
-export type BathReasonKey = "localEstimate" | "longPeriod" | "strongWind" | "rockyBottom" | "cover";
+export type BathReasonKey =
+  "localEstimate" | "sheltered" | "longPeriod" | "strongWind" | "rockyBottom" | "cover";
 
 export interface BathAssessment {
   state: BathState;
@@ -219,16 +291,40 @@ function atLeast(current: BathState, minimum: BathState): BathState {
   return BATH_ORDER.indexOf(current) >= BATH_ORDER.indexOf(minimum) ? current : minimum;
 }
 
+/**
+ * Bathing swell-direction sheltering. More conservative than the surf factor:
+ * direction can discount the estimate, but never to zero, because wrap-around,
+ * currents and local wind chop are not in the single offshore forecast point.
+ */
+export function bathSwellDirectionFactor(profile: BeachProfile, swellDirection?: number): number {
+  if (swellDirection === undefined || profile.bathSwellFrom.length === 0) return 1;
+  const diff = Math.min(
+    ...profile.bathSwellFrom.map((w) => angleDiff(SECTOR_DEG[w], swellDirection)),
+  );
+  if (diff <= 45) return 1;
+  if (diff <= 90) return 0.8;
+  return 0.6;
+}
+
 /** Swimming verdict for one beach, using its estimated local height and lifeguard cover. */
 export function bathAssessment(
   profile: BeachProfile & { bottom?: Bottom },
   sea: SeaState,
   cover: BathingCover,
 ): BathAssessment {
-  const localWaveHeight = Math.round(sea.waveHeight * profile.exposure * 10) / 10;
+  const localWaveHeight =
+    Math.round(
+      sea.waveHeight *
+        profile.bathExposure *
+        bathSwellDirectionFactor(profile, sea.swellDirection) *
+        10,
+    ) / 10;
   const reasons: BathReasonKey[] = ["localEstimate"];
   let state: BathState = "good";
 
+  if (profile.bathShelter === "verySheltered" || profile.bathShelter === "sheltered") {
+    reasons.push("sheltered");
+  }
   if (sea.wavePeriod >= BATH_THRESHOLDS.longPeriodS) reasons.push("longPeriod");
   if (sea.windSpeed >= BATH_THRESHOLDS.cautionWindKmh) reasons.push("strongWind");
   if (profile.bottom && profile.bottom !== "Areia") reasons.push("rockyBottom");
@@ -248,6 +344,7 @@ export function bathAssessment(
     (localWaveHeight >= BATH_THRESHOLDS.avoidPeriodLocalM &&
       sea.wavePeriod >= BATH_THRESHOLDS.avoidPeriodS) ||
     sea.windSpeed >= BATH_THRESHOLDS.avoidWindKmh ||
+    (sea.waveHeight >= 4.5 && sea.wavePeriod >= 12) ||
     (profile.bottom !== undefined &&
       profile.bottom !== "Areia" &&
       localWaveHeight >= BATH_THRESHOLDS.rockyAvoidLocalM)

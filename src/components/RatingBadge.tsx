@@ -12,6 +12,7 @@ const STYLES: Record<Rating, string> = {
   Difícil: DIFICIL,
   Evitar: DIFICIL,
   Fraco: "bg-muted text-muted-foreground",
+  "Sem onda": "bg-muted text-muted-foreground",
 };
 const BATH_STYLES: Record<BathState, string> = {
   good: IDEAL,
@@ -35,7 +36,9 @@ export function RatingBadge({
   const { t } = useI18n();
   return (
     <span className={cn(BADGE, STYLES[rating], className)}>
-      {t.sheet.surfForLevel(t.level[level])}: {t.rating[rating]}
+      {rating === "Sem onda"
+        ? t.rating[rating]
+        : `${t.sheet.surfForLevel(t.level[level])}: ${t.rating[rating]}`}
     </span>
   );
 }
