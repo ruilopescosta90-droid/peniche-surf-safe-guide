@@ -157,13 +157,14 @@ const pt = {
   day: { Hoje: "Hoje", Amanhã: "Amanhã" },
   home: {
     title: "Praias de Peniche",
-    brandTagline: "A praia certa em Peniche, para o teu nível, agora.",
+    brandTagline: "A praia certa para o teu nível, agora.",
     modeLabel: "Atividade",
     surfMode: "Surf",
     swimMode: "Banho",
     levelLabel: "O teu nível de surf",
-    chooseLevel: "Escolhe o teu nível para veres vereditos para ti.",
-    legend: "Verde = favorável para a atividade selecionada. Não significa seguro para banho.",
+    chooseLevel: "Escolhe o teu nível para vereditos para ti.",
+    sourceSafety: "Fonte e segurança",
+    legend: "Verde = favorável para a atividade escolhida; não garante segurança.",
     sourceNote:
       "Fonte: Open-Meteo, dados sob CC BY 4.0. O modelo específico não está identificado na configuração atual. Todas as praias usam o mesmo ponto de previsão ao largo; a diferença local é uma estimativa por exposição, não uma medição.",
     disclaimer:
@@ -481,13 +482,14 @@ const en: Messages = {
   day: { Hoje: "Today", Amanhã: "Tomorrow" },
   home: {
     title: "Beaches of Peniche",
-    brandTagline: "The right beach in Peniche, for your level, right now.",
+    brandTagline: "The right beach for your level, now.",
     modeLabel: "Activity",
     surfMode: "Surf",
     swimMode: "Swimming",
     levelLabel: "Your surf level",
-    chooseLevel: "Choose your level to see verdicts for you.",
-    legend: "Green = favourable for the selected activity. It does not mean safe for swimming.",
+    chooseLevel: "Choose your level for verdicts for you.",
+    sourceSafety: "Source & safety",
+    legend: "Green = favourable for the chosen activity; no safety guarantee.",
     sourceNote:
       "Source: Open-Meteo, data under CC BY 4.0. The specific model is not identified in the current setup. Every beach uses the same offshore forecast point; local differences are exposure estimates, not measurements.",
     disclaimer:
@@ -797,13 +799,14 @@ const fr: Messages = {
   day: { Hoje: "Aujourd'hui", Amanhã: "Demain" },
   home: {
     title: "Plages de Peniche",
-    brandTagline: "La bonne plage à Peniche, pour votre niveau, maintenant.",
+    brandTagline: "La bonne plage pour votre niveau, maintenant.",
     modeLabel: "Activité",
     surfMode: "Surf",
     swimMode: "Baignade",
     levelLabel: "Votre niveau de surf",
-    chooseLevel: "Choisissez votre niveau pour voir des verdicts adaptés.",
-    legend: "Vert = favorable pour l'activité sélectionnée. Cela ne signifie pas baignade sûre.",
+    chooseLevel: "Choisissez votre niveau pour des verdicts adaptés.",
+    sourceSafety: "Source et sécurité",
+    legend: "Vert = favorable pour l'activité choisie ; aucune garantie de sécurité.",
     sourceNote:
       "Source : Open-Meteo, données sous CC BY 4.0. Le modèle précis n'est pas identifié dans la configuration actuelle. Toutes les plages utilisent le même point de prévision au large ; la différence locale est une estimation par exposition, pas une mesure.",
     disclaimer:
@@ -1117,13 +1120,14 @@ const es: Messages = {
   day: { Hoje: "Hoy", Amanhã: "Mañana" },
   home: {
     title: "Playas de Peniche",
-    brandTagline: "La playa adecuada en Peniche, para tu nivel, ahora.",
+    brandTagline: "La playa adecuada para tu nivel, ahora.",
     modeLabel: "Actividad",
     surfMode: "Surf",
     swimMode: "Baño",
     levelLabel: "Tu nivel de surf",
-    chooseLevel: "Elige tu nivel para ver veredictos para ti.",
-    legend: "Verde = favorable para la actividad seleccionada. No significa baño seguro.",
+    chooseLevel: "Elige tu nivel para veredictos para ti.",
+    sourceSafety: "Fuente y seguridad",
+    legend: "Verde = favorable para la actividad elegida; no garantiza seguridad.",
     sourceNote:
       "Fuente: Open-Meteo, datos bajo CC BY 4.0. El modelo concreto no está identificado en la configuración actual. Todas las playas usan el mismo punto de previsión mar adentro; la diferencia local es una estimación por exposición, no una medición.",
     disclaimer:

@@ -11,6 +11,8 @@ interface Props<T extends string> {
   options: readonly Option<T>[];
   onChange: (value: T) => void;
   className?: string;
+  /** Lower segmented control for the compact map header. */
+  compact?: boolean;
 }
 
 /** Large segmented control used for activity mode and surfer level. */
@@ -20,6 +22,7 @@ export function ModeSelector<T extends string>({
   options,
   onChange,
   className,
+  compact = false,
 }: Props<T>) {
   return (
     <div
@@ -39,7 +42,8 @@ export function ModeSelector<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "min-h-11 min-w-0 flex-1 rounded-full px-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "min-w-0 flex-1 rounded-full px-2 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              compact ? "min-h-9 text-[13px]" : "min-h-11 text-sm",
               active ? "bg-primary text-primary-foreground" : "text-foreground",
             )}
           >

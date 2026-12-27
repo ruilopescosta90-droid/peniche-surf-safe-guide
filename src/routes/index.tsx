@@ -349,167 +349,184 @@ function Index() {
 
   const compass = (deg: number) => t.compassShort[sectorIndex(deg)] ?? "";
 
-  const dayToggle = (
-    <div role="group" aria-label={t.home.dayLabel} className={cn(FLOATING, "flex p-1")}>
-      {(["today", "tomorrow"] as const).map((day) => {
-        const active = (day === "tomorrow") === tomorrow;
-        return (
-          <button
-            key={day}
-            type="button"
-            aria-pressed={active}
-            onClick={() => pick(day)}
-            className={cn(
-              "h-9 rounded-full px-3.5 text-sm font-bold transition-colors",
-              active ? "bg-primary text-primary-foreground" : "text-foreground",
-            )}
-          >
-            {day === "today" ? t.home.today : t.home.tomorrow}
-          </button>
-        );
-      })}
-    </div>
-  );
+  const fetchedClock = result.ok
+    ? new Intl.DateTimeFormat(MESSAGES[lang].htmlLang, {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Lisbon",
+      }).format(new Date(result.data.fetchedAt))
+    : null;
+  const stale =
+    result.ok && Date.now() - new Date(result.data.fetchedAt).getTime() > 30 * 60 * 1000;
 
-  const hours = (
-    <div role="group" aria-label={t.home.slotsLabel} className="flex gap-1">
-      {(tomorrow ? TOMORROW_HOURS : TODAY_HOURS).map((option) => {
-        const active = option === "now" ? chosen === undefined : option === chosen;
-        return (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={active}
-            onClick={() => pick(option)}
-            className={cn(
-              "h-11 min-w-0 flex-1 rounded-full px-1 text-[15px] font-bold transition-colors",
-              active ? "bg-primary text-primary-foreground" : "text-foreground",
+  /**
+   * Compact header over the map: brand, mode and level stay visible, the legend is one
+   * short line, and the long source/safety text lives in a closed disclosure so the map
+   * keeps most of the phone screen.
+   */
+  const headerControls = (
+    <div className="pointer-events-auto rounded-3xl border border-border bg-card/95 px-3.5 py-2.5 shadow-card backdrop-blur-md">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-lg font-extrabold leading-tight">
+            Peniche Surf &amp; Mar
+          </h1>
+          <p className="truncate text-xs font-medium leading-tight text-muted-foreground">
+            {t.home.brandTagline}
+          </p>
+        </div>
+        <LanguageMenu className="shrink-0" />
+      </div>
+      <ModeSelector
+        compact
+        label={t.home.modeLabel}
+        value={mode}
+        onChange={pickMode}
+        className="mt-2 shadow-none"
+        options={[
+          { value: "surf", label: `≈ ${t.home.surfMode}` },
+          { value: "banho", label: `◎ ${t.home.swimMode}` },
+        ]}
+      />
+      {mode === "surf" && (
+        <ModeSelector
+          compact
+          label={t.home.levelLabel}
+          value={levelSlug}
+          onChange={pickLevel}
+          className="mt-1.5 shadow-none"
+          options={[
+            { value: "iniciante", label: t.level.Iniciante },
+            { value: "intermedio", label: t.level.Intermédio },
+            { value: "avancado", label: t.level.Avançado },
+          ]}
+        />
+      )}
+      <p className="mt-1.5 truncate text-[11px] font-semibold leading-tight text-muted-foreground">
+        {mode === "surf" && !levelSlug ? `${t.home.chooseLevel} · ` : ""}
+        {t.home.legend}
+      </p>
+      <div className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-muted-foreground">
+        <a
+          className="font-semibold underline underline-offset-2"
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open-Meteo
+        </a>
+        <span aria-hidden="true">·</span>
+        <span>CC BY 4.0</span>
+        <span aria-hidden="true">·</span>
+        <Link to="/termos" className="font-semibold underline underline-offset-2">
+          {t.terms.link}
+        </Link>
+        {fetchedClock && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              {fetchedClock}
+              {stale ? " ⚠" : ""}
+            </span>
+          </>
+        )}
+        <details className="group relative ml-auto">
+          <summary className="cursor-pointer list-none font-semibold underline underline-offset-2 [&::-webkit-details-marker]:hidden">
+            {t.home.sourceSafety}
+          </summary>
+          <div className="absolute right-0 top-full z-20 mt-2 max-h-[45dvh] w-[min(20rem,calc(100vw-2.5rem))] overflow-y-auto rounded-2xl border border-border bg-card p-3 text-xs leading-snug text-muted-foreground shadow-card">
+            <p>{t.home.disclaimer}</p>
+            <p className="mt-2">{t.home.sourceNote}</p>
+            {fetchedClock && (
+              <p className="mt-2">
+                {t.home.fetchedAt(fetchedClock)}
+                {stale ? ` ${t.home.staleWarning}` : ""}
+              </p>
             )}
-          >
-            {option === "now" ? t.home.now : slotLabel(option)}
-          </button>
-        );
-      })}
+          </div>
+        </details>
+      </div>
     </div>
   );
 
   /**
-   * Everything that sits over the map, kept small: day and language at the two top corners
-   * (the middle of the map stays free), and one card with the hours and the conditions.
+   * One thin bottom bar: day + forecast hours in a single segmented row (scrollable in
+   * longer languages) and the conditions in one small line under it.
    */
-  const controls = (
-    <div className="grid gap-2">
-      <div className="pointer-events-auto rounded-3xl border border-border bg-card/95 px-4 py-3 shadow-card backdrop-blur-md">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="font-display text-xl font-extrabold leading-tight">
-              Peniche Surf &amp; Mar
-            </h1>
-            <p className="mt-0.5 text-sm font-medium leading-snug text-muted-foreground">
-              {t.home.brandTagline}
-            </p>
-          </div>
-          <LanguageMenu className="shrink-0" />
+  const timeBar = (
+    <div className={cn(FLOATING, "pointer-events-auto rounded-3xl p-1.5")}>
+      <div className="flex items-center gap-1 overflow-x-auto">
+        <div role="group" aria-label={t.home.dayLabel} className="flex shrink-0 gap-1">
+          {(["today", "tomorrow"] as const).map((day) => {
+            const active = (day === "tomorrow") === tomorrow;
+            return (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={active}
+                onClick={() => pick(day)}
+                className={cn(
+                  "h-9 shrink-0 rounded-full px-2.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active ? "bg-primary text-primary-foreground" : "text-foreground",
+                )}
+              >
+                {day === "today" ? t.home.today : t.home.tomorrow}
+              </button>
+            );
+          })}
         </div>
-        <ModeSelector
-          label={t.home.modeLabel}
-          value={mode}
-          onChange={pickMode}
-          className="mt-3 shadow-none"
-          options={[
-            { value: "surf", label: `≈ ${t.home.surfMode}` },
-            { value: "banho", label: `◎ ${t.home.swimMode}` },
-          ]}
-        />
-        {mode === "surf" && (
+        <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
+        <div role="group" aria-label={t.home.slotsLabel} className="flex min-w-0 flex-1 gap-1">
+          {(tomorrow ? TOMORROW_HOURS : TODAY_HOURS).map((option) => {
+            const active = option === "now" ? chosen === undefined : option === chosen;
+            return (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={active}
+                onClick={() => pick(option)}
+                className={cn(
+                  "h-9 min-w-0 flex-1 shrink-0 rounded-full px-1 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active ? "bg-primary text-primary-foreground" : "text-foreground",
+                )}
+              >
+                {option === "now" ? t.home.now : slotLabel(option)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p
+        className="truncate px-2 pb-0.5 pt-1 text-[13px] font-semibold leading-tight"
+        aria-label={whenLabel}
+      >
+        {sea ? (
           <>
-            <ModeSelector
-              label={t.home.levelLabel}
-              value={levelSlug}
-              onChange={pickLevel}
-              className="mt-2 shadow-none"
-              options={[
-                { value: "iniciante", label: t.level.Iniciante },
-                { value: "intermedio", label: t.level.Intermédio },
-                { value: "avancado", label: t.level.Avançado },
-              ]}
-            />
-            {!levelSlug && (
-              <p className="mt-1.5 text-xs font-semibold text-muted-foreground">
-                {t.home.chooseLevel}
-              </p>
-            )}
+            <span className="text-muted-foreground">{whenLabel} · </span>
+            {t.home.waves(formatNumber(sea.waveHeight, t.decimal), Math.round(sea.wavePeriod))}
+            {" · "}
+            {t.home.wind(compass(sea.windDirection), Math.round(sea.windSpeed))}
+          </>
+        ) : (
+          <>
+            {t.home.noForecast}{" "}
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="font-bold underline underline-offset-4"
+            >
+              {t.home.retry}
+            </button>
           </>
         )}
-        <p className="mt-2 text-xs font-semibold leading-snug text-muted-foreground">
-          {t.home.legend}
-        </p>
-        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-          {t.home.disclaimer}{" "}
-          <a
-            className="font-semibold underline underline-offset-2"
-            href="https://open-meteo.com/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open-Meteo
-          </a>{" "}
-          · CC BY 4.0 ·{" "}
-          <Link to="/termos" className="font-semibold underline underline-offset-2">
-            {t.terms.link}
-          </Link>
-        </p>
-        {result.ok && (
-          <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-            {t.home.fetchedAt(
-              new Intl.DateTimeFormat(MESSAGES[lang].htmlLang, {
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZone: "Europe/Lisbon",
-              }).format(new Date(result.data.fetchedAt)),
-            )}
-            {Date.now() - new Date(result.data.fetchedAt).getTime() > 30 * 60 * 1000 &&
-              ` ${t.home.staleWarning}`}
-          </p>
-        )}
-        <details className="mt-1 text-[11px] leading-snug text-muted-foreground">
-          <summary className="cursor-pointer font-semibold">
-            {t.home.sourceNote.split(":")[0]}
-          </summary>
-          <p className="mt-1">{t.home.sourceNote}</p>
-        </details>
-      </div>
-      <div className="pointer-events-none flex items-start justify-between gap-2">
-        <div className="pointer-events-auto">{dayToggle}</div>
-      </div>
-      <div className={cn(FLOATING, "pointer-events-auto rounded-3xl p-1")}>
-        {hours}
-        <p className="px-3 pb-1 pt-1.5 text-sm font-semibold leading-tight">
-          {sea ? (
-            <>
-              <span className="block truncate text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                {whenLabel}
-              </span>
-              <span className="block truncate">
-                {t.home.waves(formatNumber(sea.waveHeight, t.decimal), Math.round(sea.wavePeriod))}
-                {" · "}
-                {t.home.wind(compass(sea.windDirection), Math.round(sea.windSpeed))}
-              </span>
-            </>
-          ) : (
-            <>
-              {t.home.noForecast}{" "}
-              <button
-                type="button"
-                onClick={() => void refetch()}
-                className="font-bold underline underline-offset-4"
-              >
-                {t.home.retry}
-              </button>
-            </>
-          )}
-        </p>
-      </div>
+      </p>
+    </div>
+  );
+
+  const controls = (
+    <div className="grid gap-2">
+      {headerControls}
+      {timeBar}
     </div>
   );
 
@@ -606,40 +623,43 @@ function Index() {
             </ClientOnly>
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-            <div className="mx-auto max-w-md">{controls}</div>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-3 pt-[calc(0.5rem+env(safe-area-inset-top))]">
+            <div className="mx-auto max-w-md">{headerControls}</div>
           </div>
 
-          <div className="pointer-events-none absolute right-3 bottom-8 z-10 flex flex-col items-end gap-2">
-            {locationHint && wantsCenter && (
-              <p
-                role="status"
-                className="max-w-[16rem] rounded-2xl border border-border bg-card/95 p-3 text-sm font-medium shadow-card"
-              >
-                {locationHint}
-              </p>
-            )}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleView}
-                className={cn(
-                  FLOATING,
-                  "pointer-events-auto flex h-12 items-center gap-1.5 px-4 text-sm font-bold",
-                )}
-              >
-                <List className="size-4" /> {t.home.listShort}
-              </button>
-              <button
-                type="button"
-                onClick={nearMe}
-                className={cn(
-                  FLOATING,
-                  "pointer-events-auto flex h-12 items-center gap-2 px-4 text-sm font-bold",
-                )}
-              >
-                <LocateFixed className="size-5 text-user-location" /> {t.home.nearMe}
-              </button>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3 pb-2">
+            <div className="mx-auto flex max-w-md flex-col gap-2">
+              {locationHint && wantsCenter && (
+                <p
+                  role="status"
+                  className="pointer-events-auto max-w-[16rem] self-end rounded-2xl border border-border bg-card/95 p-3 text-sm font-medium shadow-card"
+                >
+                  {locationHint}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={toggleView}
+                  className={cn(
+                    FLOATING,
+                    "pointer-events-auto flex h-10 items-center gap-1.5 px-3.5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  )}
+                >
+                  <List className="size-4" /> {t.home.listShort}
+                </button>
+                <button
+                  type="button"
+                  onClick={nearMe}
+                  className={cn(
+                    FLOATING,
+                    "pointer-events-auto flex h-10 items-center gap-1.5 px-3.5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  )}
+                >
+                  <LocateFixed className="size-4 text-user-location" /> {t.home.nearMe}
+                </button>
+              </div>
+              {timeBar}
             </div>
           </div>
         </div>
