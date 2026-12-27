@@ -14,6 +14,64 @@ export type Database = {
   }
   public: {
     Tables: {
+      beach_feedback: {
+        Row: {
+          bath_correct: boolean | null
+          bath_verdict: string | null
+          beach_id: string
+          beach_name: string
+          conditions: Json | null
+          contact_email: string | null
+          created_at: string
+          forecast_date: string
+          id: string
+          lang: string
+          message: string
+          mode: string
+          surf_correct: boolean | null
+          surf_verdict: string | null
+          user_level: string | null
+          when_label: string
+        }
+        ComputedFields: never
+        Insert: {
+          bath_correct?: boolean | null
+          bath_verdict?: string | null
+          beach_id: string
+          beach_name: string
+          conditions?: Json | null
+          contact_email?: string | null
+          created_at?: string
+          forecast_date: string
+          id?: string
+          lang: string
+          message?: string
+          mode: string
+          surf_correct?: boolean | null
+          surf_verdict?: string | null
+          user_level?: string | null
+          when_label: string
+        }
+        Update: {
+          bath_correct?: boolean | null
+          bath_verdict?: string | null
+          beach_id?: string
+          beach_name?: string
+          conditions?: Json | null
+          contact_email?: string | null
+          created_at?: string
+          forecast_date?: string
+          id?: string
+          lang?: string
+          message?: string
+          mode?: string
+          surf_correct?: boolean | null
+          surf_verdict?: string | null
+          user_level?: string | null
+          when_label?: string
+        }
+        Relationships: []
+      }
       partner_inquiries: {
         Row: {
           business_name: string
