@@ -54,6 +54,9 @@ function PrivacyPage() {
           <p>{SITE.contactEmail ? p.contactEmail(SITE.contactEmail) : p.contactForm}</p>
         </Card>
         <p className="text-center text-sm text-muted-foreground">{p.updated(date)}</p>
+        <Link to="/termos" className="mx-auto text-sm font-medium underline underline-offset-4">
+          {t.terms.link}
+        </Link>
         <Link
           to="/"
           className="mx-auto inline-flex min-h-11 items-center gap-2 text-base font-semibold underline underline-offset-4"

@@ -116,6 +116,10 @@ function PartnersPage() {
       <p className="px-4 pb-6 pt-2 text-center">
         <Link to="/privacidade" className="text-sm font-medium underline underline-offset-4">
           {t.privacy.link}
+        </Link>{" "}
+        ·{" "}
+        <Link to="/termos" className="text-sm font-medium underline underline-offset-4">
+          {t.terms.link}
         </Link>
       </p>
 

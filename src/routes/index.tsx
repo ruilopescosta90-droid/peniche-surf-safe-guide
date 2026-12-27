@@ -1,19 +1,34 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { ChevronRight, List, LocateFixed, Map as MapIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { BeachSheet } from "@/components/BeachSheet";
+import { ForecastPending } from "@/components/ForecastPending";
 import { LanguageMenu } from "@/components/LanguageMenu";
+import { ModeSelector } from "@/components/ModeSelector";
 import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { useUserLocation } from "@/hooks/use-user-location";
+import { bathingStatus } from "@/lib/bathing";
 import { BEACHES, getBeach } from "@/lib/beaches";
 import { conditionsQuery } from "@/lib/conditions";
 import { useI18n } from "@/lib/i18n";
+import { MESSAGES } from "@/lib/messages";
 import { langOf, pageMeta } from "@/lib/page-meta";
 import {
+  isAppMode,
+  isLevelSlug,
+  LEVEL_BY_SLUG,
+  saveLevel,
+  saveMode,
+  storedLevel,
+  storedMode,
+  type AppMode,
+  type LevelSlug,
+} from "@/lib/preferences";
+import {
   addDays,
-  bathState,
+  bathAssessment,
   distanceKm,
   formatKm,
   formatNumber,
@@ -36,20 +51,25 @@ interface PraiasSearch {
   /** Absent means today; "amanha" shows tomorrow's forecast. */
   dia?: "amanha";
   vista?: "lista";
+  modo?: AppMode;
+  nivel?: LevelSlug;
 }
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): PraiasSearch => {
     const out: PraiasSearch = {};
     const praia = search["praia"];
-    if (typeof praia === "string" && praia) out.praia = praia;
+    if (typeof praia === "string" && getBeach(praia)) out.praia = praia;
     const hora = SLOTS.find((s) => s === Number(search["hora"]));
     if (hora) out.hora = hora;
     if (search["dia"] === "amanha") out.dia = "amanha";
     if (search["vista"] === "lista") out.vista = "lista";
+    if (isAppMode(search["modo"])) out.modo = search["modo"];
+    if (isLevelSlug(search["nivel"])) out.nivel = search["nivel"];
     return out;
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(conditionsQuery),
+  pendingComponent: ForecastPending,
   head: ({ matches }) => ({ meta: pageMeta("home", langOf(matches)) }),
   component: Index,
 });
@@ -80,9 +100,22 @@ function Index() {
   const { t, lang } = useI18n();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const location = useLocation();
   const { position, status, retry } = useUserLocation();
   const [recenterTick, setRecenterTick] = useState(0);
   const [wantsCenter, setWantsCenter] = useState(false);
+  const openedBeachRef = useRef<string | null>(null);
+  const closingBeachRef = useRef<string | null>(null);
+  const [storedPrefs, setStoredPrefs] = useState<{
+    modo: AppMode | null;
+    nivel: LevelSlug | null;
+  }>({ modo: null, nivel: null });
+  useEffect(() => {
+    setStoredPrefs({ modo: storedMode(), nivel: storedLevel() });
+  }, []);
+  const mode: AppMode = search.modo ?? storedPrefs.modo ?? "surf";
+  const levelSlug: LevelSlug | null = search.nivel ?? storedPrefs.nivel;
+  const userLevel = levelSlug ? LEVEL_BY_SLUG[levelSlug] : null;
 
   // The clock of Peniche (Europe/Lisbon). Until the page is live in the browser it is the
   // time of the forecast the server fetched, so server and browser draw the same first screen.
@@ -129,38 +162,119 @@ function Index() {
   const rows = useMemo(() => {
     const list = BEACHES.map((beach) => ({
       beach,
-      rec: sea ? recommend(beach, sea) : null,
+      rec: sea ? recommend(beach, sea, userLevel) : null,
+      bath: sea ? bathAssessment(beach, sea, bathingStatus(beach.id, shownDate).kind) : null,
       distance: position ? distanceKm(position, beach) : null,
     }));
     if (position) list.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
     return list;
-  }, [sea, position]);
+  }, [sea, position, userLevel, shownDate]);
 
   const mapBeaches = useMemo(
     () =>
-      rows.map(({ beach, rec }) => ({
-        id: beach.id,
-        title: beach.name,
-        lat: beach.lat,
-        lon: beach.lon,
-        rating: rec?.rating ?? null,
-      })),
-    [rows],
+      rows.map(({ beach, rec, bath }) => {
+        if (mode === "banho") {
+          const label = bath ? t.bath[bath.state] : "—";
+          return {
+            id: beach.id,
+            title: `${beach.name} — ${t.sheet.bath}: ${label}`,
+            lat: beach.lat,
+            lon: beach.lon,
+            label,
+            glyph: "◎",
+            tone:
+              bath?.state === "good"
+                ? ("ideal" as const)
+                : bath?.state === "caution"
+                  ? ("medio" as const)
+                  : bath?.state === "avoid" || bath?.state === "danger"
+                    ? ("dificil" as const)
+                    : ("none" as const),
+          };
+        }
+        const level = userLevel ?? rec?.level;
+        const label = rec ? t.rating[rec.rating] : "—";
+        return {
+          id: beach.id,
+          title: level
+            ? `${beach.name} — ${t.sheet.surfForLevel(t.level[level])}: ${label}`
+            : beach.name,
+          lat: beach.lat,
+          lon: beach.lon,
+          label,
+          glyph: "≈",
+          tone:
+            rec?.rating === "Ideal"
+              ? ("ideal" as const)
+              : rec?.rating === "Médio"
+                ? ("medio" as const)
+                : rec?.rating === "Difícil" || rec?.rating === "Evitar"
+                  ? ("dificil" as const)
+                  : ("none" as const),
+        };
+      }),
+    [rows, mode, t, userLevel],
   );
+
+  // validateSearch drops unknown values; also remove them from the visible URL.
+  useEffect(() => {
+    const params = new URLSearchParams(location.searchStr);
+    const rawPraia = params.get("praia");
+    const rawModo = params.get("modo");
+    const rawNivel = params.get("nivel");
+    const invalidPraia = rawPraia !== null && !getBeach(rawPraia);
+    const invalidModo = rawModo !== null && !isAppMode(rawModo);
+    const invalidNivel = rawNivel !== null && !isLevelSlug(rawNivel);
+    if (invalidPraia || invalidModo || invalidNivel) {
+      void navigate({
+        to: ".",
+        search: (prev) => {
+          const next = { ...prev };
+          if (invalidPraia) delete next.praia;
+          if (invalidModo) delete next.modo;
+          if (invalidNivel) delete next.nivel;
+          return next;
+        },
+        replace: true,
+        resetScroll: false,
+      });
+    }
+  }, [location.searchStr, navigate]);
 
   const selected = search.praia ? (getBeach(search.praia) ?? null) : null;
   const selectedRow = selected ? rows.find((r) => r.beach.id === selected.id) : undefined;
 
-  const select = (id: string | undefined) =>
+  const select = (id: string | undefined) => {
+    if (id) {
+      openedBeachRef.current = id;
+      closingBeachRef.current = null;
+      void navigate({
+        to: ".",
+        search: (prev) => ({ ...prev, praia: id }),
+        replace: false,
+        resetScroll: false,
+      });
+      return;
+    }
+    const current = search.praia;
+    if (!current || closingBeachRef.current === current) return;
+    closingBeachRef.current = current;
+    if (openedBeachRef.current === current && window.history.length > 1) {
+      openedBeachRef.current = null;
+      window.history.back();
+      return;
+    }
+    openedBeachRef.current = null;
     void navigate({
       to: ".",
       search: (prev) => {
         const { praia: _old, ...rest } = prev;
-        return id ? { ...rest, praia: id } : rest;
+        return rest;
       },
       replace: true,
       resetScroll: false,
     });
+  };
 
   const pick = (option: Option) =>
     void navigate({
@@ -186,6 +300,28 @@ function Index() {
       },
       replace: true,
     });
+
+  const pickMode = (nextMode: AppMode) => {
+    saveMode(nextMode);
+    setStoredPrefs((prev) => ({ ...prev, modo: nextMode }));
+    void navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, modo: nextMode }),
+      replace: true,
+      resetScroll: false,
+    });
+  };
+
+  const pickLevel = (nextLevel: LevelSlug) => {
+    saveLevel(nextLevel);
+    setStoredPrefs((prev) => ({ ...prev, nivel: nextLevel }));
+    void navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, nivel: nextLevel }),
+      replace: true,
+      resetScroll: false,
+    });
+  };
 
   // "Perto de mim" pressed before the phone answered: centre as soon as it does.
   useEffect(() => {
@@ -263,9 +399,88 @@ function Index() {
    */
   const controls = (
     <div className="grid gap-2">
+      <div className="pointer-events-auto rounded-3xl border border-border bg-card/95 px-4 py-3 shadow-card backdrop-blur-md">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-xl font-extrabold leading-tight">
+              Peniche Surf &amp; Mar
+            </h1>
+            <p className="mt-0.5 text-sm font-medium leading-snug text-muted-foreground">
+              {t.home.brandTagline}
+            </p>
+          </div>
+          <LanguageMenu className="shrink-0" />
+        </div>
+        <ModeSelector
+          label={t.home.modeLabel}
+          value={mode}
+          onChange={pickMode}
+          className="mt-3 shadow-none"
+          options={[
+            { value: "surf", label: `≈ ${t.home.surfMode}` },
+            { value: "banho", label: `◎ ${t.home.swimMode}` },
+          ]}
+        />
+        {mode === "surf" && (
+          <>
+            <ModeSelector
+              label={t.home.levelLabel}
+              value={levelSlug}
+              onChange={pickLevel}
+              className="mt-2 shadow-none"
+              options={[
+                { value: "iniciante", label: t.level.Iniciante },
+                { value: "intermedio", label: t.level.Intermédio },
+                { value: "avancado", label: t.level.Avançado },
+              ]}
+            />
+            {!levelSlug && (
+              <p className="mt-1.5 text-xs font-semibold text-muted-foreground">
+                {t.home.chooseLevel}
+              </p>
+            )}
+          </>
+        )}
+        <p className="mt-2 text-xs font-semibold leading-snug text-muted-foreground">
+          {t.home.legend}
+        </p>
+        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+          {t.home.disclaimer}{" "}
+          <a
+            className="font-semibold underline underline-offset-2"
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open-Meteo
+          </a>{" "}
+          · CC BY 4.0 ·{" "}
+          <Link to="/termos" className="font-semibold underline underline-offset-2">
+            {t.terms.link}
+          </Link>
+        </p>
+        {result.ok && (
+          <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+            {t.home.fetchedAt(
+              new Intl.DateTimeFormat(MESSAGES[lang].htmlLang, {
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Europe/Lisbon",
+              }).format(new Date(result.data.fetchedAt)),
+            )}
+            {Date.now() - new Date(result.data.fetchedAt).getTime() > 30 * 60 * 1000 &&
+              ` ${t.home.staleWarning}`}
+          </p>
+        )}
+        <details className="mt-1 text-[11px] leading-snug text-muted-foreground">
+          <summary className="cursor-pointer font-semibold">
+            {t.home.sourceNote.split(":")[0]}
+          </summary>
+          <p className="mt-1">{t.home.sourceNote}</p>
+        </details>
+      </div>
       <div className="pointer-events-none flex items-start justify-between gap-2">
         <div className="pointer-events-auto">{dayToggle}</div>
-        <LanguageMenu className="pointer-events-auto" />
       </div>
       <div className={cn(FLOATING, "pointer-events-auto rounded-3xl p-1")}>
         {hours}
@@ -300,8 +515,6 @@ function Index() {
 
   return (
     <main>
-      <h1 className="sr-only">{t.home.title}</h1>
-
       {isList ? (
         <div className="px-4 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           {controls}
@@ -326,7 +539,7 @@ function Index() {
             </p>
           )}
           <ul className="mt-3 grid gap-3">
-            {rows.map(({ beach, rec, distance }) => (
+            {rows.map(({ beach, rec, bath, distance }) => (
               <li key={beach.id}>
                 <button
                   type="button"
@@ -336,17 +549,37 @@ function Index() {
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-display text-lg font-bold">{beach.name}</span>
-                      {rec && <RatingBadge rating={rec.rating} />}
+                      {mode === "surf" && rec && (
+                        <RatingBadge rating={rec.rating} level={userLevel ?? rec.level} />
+                      )}
+                      {mode === "banho" && bath && <BathBadge state={bath.state} />}
                     </span>
-                    {sea && (
-                      <span className="mt-1.5 flex">
-                        <BathBadge state={bathState(sea.waveHeight)} />
-                      </span>
-                    )}
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      {mode === "surf" && bath && <BathBadge state={bath.state} />}
+                      {mode === "banho" && rec && (
+                        <RatingBadge rating={rec.rating} level={userLevel ?? rec.level} />
+                      )}
+                    </span>
                     <span className="mt-1 block text-sm font-medium text-muted-foreground">
-                      {distance !== null
-                        ? t.home.distance(formatKm(distance, t.decimal))
-                        : beach.warning[lang]}
+                      {distance !== null && `${t.home.distance(formatKm(distance, t.decimal))} · `}
+                      {mode === "banho" && bath && sea
+                        ? t.sheet.bathReason(
+                            formatNumber(bath.localWaveHeight, t.decimal),
+                            Math.round(sea.wavePeriod),
+                            bathingStatus(beach.id, shownDate).kind === "guarded"
+                              ? t.sheet.bathGuarded
+                              : bathingStatus(beach.id, shownDate).kind === "unguarded"
+                                ? t.sheet.bathUnguarded
+                                : bathingStatus(beach.id, shownDate).kind === "outOfSeason"
+                                  ? t.sheet.bathOutOfSeason
+                                  : t.sheet.bathNotListed,
+                          )
+                        : rec
+                          ? t.reason[rec.reason].replace(
+                              "{wind}",
+                              t.compassName[sectorIndex(sea?.windDirection ?? 0)] ?? "",
+                            )
+                          : beach.warning[lang]}
                     </span>
                   </span>
                   <ChevronRight className="size-6 shrink-0 text-muted-foreground" />
@@ -419,8 +652,12 @@ function Index() {
         dayLabel={tomorrow ? t.home.tomorrow : t.home.today}
         sea={sea}
         rec={selectedRow?.rec ?? null}
+        mode={mode}
+        userLevel={userLevel}
+        bath={selectedRow?.bath ?? null}
         distance={selectedRow?.distance ?? null}
         onClose={() => select(undefined)}
+        onRetry={() => void refetch()}
       />
     </main>
   );

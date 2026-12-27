@@ -206,24 +206,23 @@
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
-/* Map pins: drawn by Leaflet outside React, so they are styled here. */
+/* Map pins: drawn by Leaflet outside React, so they are styled here. The word is
+   always visible: colour or a check mark alone would be ambiguous. */
 .beach-pin {
   display: flex;
   width: 100%;
   height: 100%;
   align-items: center;
   justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.45rem;
   border: 3px solid var(--card);
-  border-radius: 50% 50% 50% 0;
+  border-radius: 999px;
   background: var(--muted-foreground);
   color: var(--card);
   box-shadow: 0 4px 10px oklch(0 0 0 / 35%);
-  transform: rotate(-45deg) scale(0.8);
-}
-
-.beach-pin > span {
-  font: 800 1.1rem/1 var(--font-sans);
-  transform: rotate(45deg);
+  font: 800 0.78rem/1 var(--font-sans);
+  white-space: nowrap;
 }
 
 .beach-pin[data-rating="ideal"] {

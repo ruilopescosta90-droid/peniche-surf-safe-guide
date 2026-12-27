@@ -1,12 +1,19 @@
+import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BathingCard } from "@/components/BathingCard";
+import { BeachSheet } from "@/components/BeachSheet";
 import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { conditionsQuery } from "@/lib/conditions";
 import { I18nProvider } from "@/lib/i18n";
 import { LANGS } from "@/lib/messages";
+import { getBeach } from "@/lib/beaches";
 import { lisbonClock, nearestHour } from "@/lib/surf";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, ...props }: { children: React.ReactNode }) => <a {...props}>{children}</a>,
+}));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -16,7 +23,7 @@ const day = Array.from({ length: 72 }, (_, h) => {
 });
 const series = (f: (h: number) => number) => day.map((_, h) => f(h));
 
-function stubOpenMeteo() {
+function stubOpenMeteo(nullHour?: number) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
@@ -25,7 +32,7 @@ function stubOpenMeteo() {
             current: { time: "2026-12-23T09:35" },
             hourly: {
               time: day,
-              wave_height: series((h) => h / 10),
+              wave_height: series((h) => h / 10).map((v, h) => (h === nullHour ? null : v)),
               wave_period: series(() => 11),
               wave_direction: series(() => 300),
               swell_wave_direction: series(() => 290),
@@ -72,17 +79,17 @@ describe("beach card labels", () => {
     const html = (lang: (typeof LANGS)[number]) =>
       renderToString(
         <I18nProvider initial={lang}>
-          <RatingBadge rating="Ideal" />
-          <BathBadge state="calm" />
-          <BathBadge state="currents" />
-          <BathBadge state="rough" />
+          <RatingBadge rating="Ideal" level="Avançado" />
+          <BathBadge state="good" />
+          <BathBadge state="caution" />
+          <BathBadge state="danger" />
         </I18nProvider>,
       ).replace(/<!-- -->/g, "");
     const pt = html("pt");
-    expect(pt).toContain("Surf: Ideal");
-    expect(pt).toContain("Banho / Família: Mar Calmo");
-    expect(pt).toContain("Banho / Família: Atenção às Correntes");
-    expect(pt).toContain("Banho / Família: Mar Agitado / Perigoso");
+    expect(pt).toContain("Surf para Avançado: Ideal");
+    expect(pt).toContain("Banho / Família: Bom");
+    expect(pt).toContain("Banho / Família: Precaução");
+    expect(pt).toContain("Banho / Família: Perigoso");
     for (const lang of LANGS) {
       expect(html(lang)).not.toContain("undefined");
     }
@@ -116,5 +123,71 @@ describe("APA card", () => {
       expect(html, lang).toContain("desaconselhamentos-e-interdicoes-da-pratica-balnear");
       expect(html, lang).not.toContain("undefined");
     }
+  });
+});
+
+describe("resilient forecast", () => {
+  it("keeps the other hours when one hour is null", async () => {
+    stubOpenMeteo(12);
+    const fn = conditionsQuery.queryFn as unknown as () => Promise<{
+      ok: boolean;
+      data: { hours: unknown[]; fetchedAt: string };
+    }>;
+    const result = await fn();
+    expect(result.ok).toBe(true);
+    expect(result.data.hours[12]).toBeNull();
+    expect(result.data.hours[13]).not.toBeNull();
+    expect(result.data.fetchedAt).toBeTruthy();
+  });
+
+  it("does not cache a failed forecast as a success", () => {
+    const staleTime = conditionsQuery.staleTime as unknown as (query: {
+      state: { data?: { ok: boolean } };
+    }) => number;
+    expect(staleTime({ state: { data: { ok: false } } })).toBe(0);
+    expect(staleTime({ state: { data: { ok: true } } })).toBe(5 * 60 * 1000);
+  });
+
+  it("times out a hung forecast request", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          }),
+      ),
+    );
+    const fn = conditionsQuery.queryFn as unknown as () => Promise<{ ok: boolean }>;
+    const pending = fn();
+    await vi.advanceTimersByTimeAsync(8_000);
+    await expect(pending).resolves.toEqual({ ok: false });
+    vi.useRealTimers();
+  });
+
+  it("shows a close button and retry in the beach sheet when forecast fails", () => {
+    const beach = getBeach("supertubos");
+    if (!beach) throw new Error("missing beach");
+    render(
+      <I18nProvider initial="pt">
+        <BeachSheet
+          beach={beach}
+          whenLabel="Condições atuais"
+          date="2026-12-27"
+          dayLabel="Hoje"
+          sea={null}
+          rec={null}
+          mode="surf"
+          userLevel={null}
+          bath={null}
+          distance={null}
+          onClose={() => undefined}
+          onRetry={() => undefined}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByLabelText("Fechar detalhe da praia")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tentar outra vez" })).toBeTruthy();
   });
 });
