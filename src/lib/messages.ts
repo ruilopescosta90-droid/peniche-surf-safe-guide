@@ -162,9 +162,9 @@ const pt = {
     surfMode: "Surf",
     swimMode: "Banho",
     levelLabel: "O teu nível de surf",
-    chooseLevel: "Escolhe o teu nível para vereditos para ti.",
+    chooseLevel: "Escolhe o teu nível.",
     sourceSafety: "Fonte e segurança",
-    legend: "Verde = favorável para a atividade escolhida; não garante segurança.",
+    legend: "Verde = favorável à atividade escolhida; não garante segurança.",
     sourceNote:
       "Fonte: Open-Meteo, dados sob CC BY 4.0. O modelo específico não está identificado na configuração atual. Todas as praias usam o mesmo ponto de previsão ao largo; a diferença local é uma estimativa por exposição, não uma medição.",
     disclaimer:
@@ -487,7 +487,7 @@ const en: Messages = {
     surfMode: "Surf",
     swimMode: "Swimming",
     levelLabel: "Your surf level",
-    chooseLevel: "Choose your level for verdicts for you.",
+    chooseLevel: "Choose your level.",
     sourceSafety: "Source & safety",
     legend: "Green = favourable for the chosen activity; no safety guarantee.",
     sourceNote:
@@ -804,9 +804,9 @@ const fr: Messages = {
     surfMode: "Surf",
     swimMode: "Baignade",
     levelLabel: "Votre niveau de surf",
-    chooseLevel: "Choisissez votre niveau pour des verdicts adaptés.",
+    chooseLevel: "Choisissez votre niveau.",
     sourceSafety: "Source et sécurité",
-    legend: "Vert = favorable pour l'activité choisie ; aucune garantie de sécurité.",
+    legend: "Vert = favorable à l'activité choisie ; aucune garantie de sécurité.",
     sourceNote:
       "Source : Open-Meteo, données sous CC BY 4.0. Le modèle précis n'est pas identifié dans la configuration actuelle. Toutes les plages utilisent le même point de prévision au large ; la différence locale est une estimation par exposition, pas une mesure.",
     disclaimer:
@@ -1125,7 +1125,7 @@ const es: Messages = {
     surfMode: "Surf",
     swimMode: "Baño",
     levelLabel: "Tu nivel de surf",
-    chooseLevel: "Elige tu nivel para veredictos para ti.",
+    chooseLevel: "Elige tu nivel.",
     sourceSafety: "Fuente y seguridad",
     legend: "Verde = favorable para la actividad elegida; no garantiza seguridad.",
     sourceNote:

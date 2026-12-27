@@ -207,28 +207,59 @@
 }
 
 /* Keep Leaflet's zoom and attribution above the compact bottom bar (day/hours,
-   conditions and the Lista/Perto de mim buttons) instead of underneath it. */
-.leaflet-bottom {
-  bottom: 8.5rem;
+   conditions and the Lista/Perto de mim buttons) instead of underneath it.
+   Specificity beats Leaflet's own stylesheet regardless of bundle order. */
+.leaflet-container .leaflet-bottom {
+  bottom: 9.25rem;
 }
 
-/* Map pins: drawn by Leaflet outside React, so they are styled here. The word is
-   always visible: colour or a check mark alone would be ambiguous. */
-.beach-pin {
+.leaflet-container .leaflet-control-attribution {
+  margin: 0 0 0.25rem 0.25rem;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: inherit;
+}
+
+/* Map pins: drawn by Leaflet outside React, so they are styled here. At the
+   opening zoom each pin is a small marker with a distinct verdict glyph inside
+   a 40px touch target; the full word appears only when selected or zoomed in.
+   Colour is never the only signal: glyph and shape also change by state. */
+.beach-pin-touch {
   display: flex;
   width: 100%;
   height: 100%;
   align-items: center;
   justify-content: center;
+}
+
+.beach-pin {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
   gap: 0.3rem;
-  padding: 0 0.45rem;
-  border: 3px solid var(--card);
+  border: 2.5px solid var(--card);
   border-radius: 999px;
   background: var(--muted-foreground);
   color: var(--card);
-  box-shadow: 0 4px 10px oklch(0 0 0 / 35%);
-  font: 800 0.78rem/1 var(--font-sans);
+  box-shadow: 0 3px 8px oklch(0 0 0 / 35%);
+  font: 800 0.82rem/1 var(--font-sans);
   white-space: nowrap;
+}
+
+.beach-pin[data-expanded="true"] {
+  width: auto;
+  min-width: 100%;
+  height: 34px;
+  padding: 0 0.65rem;
+  font-size: 0.78rem;
 }
 
 .beach-pin[data-rating="ideal"] {
@@ -237,17 +268,20 @@
 }
 
 .beach-pin[data-rating="medio"] {
+  border-style: dashed;
   background: var(--rating-medio);
   color: var(--rating-medio-foreground);
 }
 
 .beach-pin[data-rating="dificil"] {
+  border-radius: 0.65rem;
   background: var(--rating-dificil);
   color: var(--rating-dificil-foreground);
 }
 
 .beach-pin[data-selected="true"] {
   border-color: var(--foreground);
+  border-style: solid;
 }
 
 .user-dot {
