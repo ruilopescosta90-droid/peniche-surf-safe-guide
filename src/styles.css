@@ -206,6 +206,12 @@
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
+/* Keep Leaflet's zoom and attribution above the compact bottom bar (day/hours,
+   conditions and the Lista/Perto de mim buttons) instead of underneath it. */
+.leaflet-bottom {
+  bottom: 8.5rem;
+}
+
 /* Map pins: drawn by Leaflet outside React, so they are styled here. The word is
    always visible: colour or a check mark alone would be ambiguous. */
 .beach-pin {
