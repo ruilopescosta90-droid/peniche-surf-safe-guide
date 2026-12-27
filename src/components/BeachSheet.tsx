@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Megaphone, Navigation, Timer, TriangleAlert, Waves, Wind, X } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { BeachAerialImage } from "@/components/BeachAerialImage";
 import { BathingCard } from "@/components/BathingCard";
 import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,8 @@ export function BeachSheet({
                 ? t.home.distance(formatKm(distance, t.decimal))
                 : t.sheet.enableLocation}
             </DrawerDescription>
+
+            <BeachAerialImage beach={beach} variant="detail" />
 
             {sea && rec ? (
               <>

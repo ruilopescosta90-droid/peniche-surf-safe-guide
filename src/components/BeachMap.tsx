@@ -32,7 +32,10 @@ interface Props {
   userLabel: string;
 }
 
-const CENTER: L.LatLngTuple = [39.365, -9.355];
+// Opening view includes all 16 beaches on a phone, including Belgas and
+// Pico da Mota to the north-east, without shrinking the compact pins.
+const CENTER: L.LatLngTuple = [39.3665, -9.3225];
+const INITIAL_ZOOM = 11.75;
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) =>
     char === "&"
@@ -82,13 +85,14 @@ export default function BeachMap({
   onSelectRef.current = onSelect;
   const userRef = useRef(user);
   userRef.current = user;
-  const [zoom, setZoom] = useState(12);
+  const [zoom, setZoom] = useState(INITIAL_ZOOM);
 
   useEffect(() => {
     if (!el.current) return;
     const m = L.map(el.current, {
       center: CENTER,
-      zoom: 12,
+      zoom: INITIAL_ZOOM,
+      zoomSnap: 0.25,
       zoomControl: false,
       attributionControl: false,
     });
