@@ -15,8 +15,8 @@ export const BEACHES: Beach[] = [
   {
     id: "belgas",
     name: "Praia dos Belgas",
-    lat: 39.3915,
-    lon: -9.313,
+    lat: 39.4165,
+    lon: -9.252557,
     favourableWinds: ["E", "SE", "S"],
     warning: {
       pt: "Fundos mistos de areia e rocha; correntes fortes com mar grande.",
@@ -31,8 +31,8 @@ export const BEACHES: Beach[] = [
   {
     id: "pico-da-mota",
     name: "Praia do Pico da Mota",
-    lat: 39.3835,
-    lon: -9.322,
+    lat: 39.3873,
+    lon: -9.297384,
     favourableWinds: ["E", "SE", "S"],
     warning: {
       pt: "Fundo misto; atenção aos agueiros em dias de ondulação forte.",

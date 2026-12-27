@@ -226,6 +226,10 @@ const pt = {
     slotText: "Tens uma escola de surf ou negócio junto a esta praia? Destaca-te aqui.",
     slotButton: "Quero esta vaga",
     dataNote: "Dados meteorológicos atualizados automaticamente via Open-Meteo",
+    aerialAlt: (name: string) => `Foto aérea de ${name}`,
+    aerialCreditBefore:
+      "Foto aérea ilustrativa (2025) — não mostra o mar de hoje. Fonte: Direção-Geral do Território (DGT), Ortofotos 2025, ",
+    aerialCreditAfter: "; recorte e redimensionamento.",
     apaTitle: "Vigilância e época balnear",
     apaGuarded: "Praia de banhos com nadador-salvador durante a época balnear.",
     apaUnguarded:
@@ -549,6 +553,10 @@ const en: Messages = {
     slotText: "Do you have a surf school or business near this beach? Stand out here.",
     slotButton: "I want this spot",
     dataNote: "Weather data updated automatically via Open-Meteo",
+    aerialAlt: (name: string) => `Aerial photo of ${name}`,
+    aerialCreditBefore:
+      "Illustrative aerial photo (2025) — does not show today's sea. Source: Direção-Geral do Território (DGT), Ortofotos 2025, ",
+    aerialCreditAfter: "; cropped and resized.",
     apaTitle: "Lifeguards and bathing season",
     apaGuarded: "Lifeguard-supervised beach during the bathing season.",
     apaUnguarded: "Official bathing water (APA), but no lifeguard cover is guaranteed.",
@@ -869,6 +877,10 @@ const fr: Messages = {
       "Vous avez une école de surf ou un commerce près de cette plage ? Mettez-vous en avant ici.",
     slotButton: "Je veux cet emplacement",
     dataNote: "Données météo mises à jour automatiquement via Open-Meteo",
+    aerialAlt: (name: string) => `Photo aérienne de ${name}`,
+    aerialCreditBefore:
+      "Photo aérienne illustrative (2025) — ne montre pas la mer d'aujourd'hui. Source : Direção-Geral do Território (DGT), Ortofotos 2025, ",
+    aerialCreditAfter: " ; recadrée et redimensionnée.",
     apaTitle: "Surveillance et saison balnéaire",
     apaGuarded: "Plage surveillée par un maître-nageur pendant la saison balnéaire.",
     apaUnguarded:
@@ -1189,6 +1201,10 @@ const es: Messages = {
     slotText: "¿Tienes una escuela de surf o un negocio junto a esta playa? Destácate aquí.",
     slotButton: "Quiero esta plaza",
     dataNote: "Datos meteorológicos actualizados automáticamente vía Open-Meteo",
+    aerialAlt: (name: string) => `Foto aérea de ${name}`,
+    aerialCreditBefore:
+      "Foto aérea ilustrativa (2025) — no muestra el mar de hoy. Fuente: Direção-Geral do Território (DGT), Ortofotos 2025, ",
+    aerialCreditAfter: "; recorte y redimensionamiento.",
     apaTitle: "Vigilancia y temporada de baño",
     apaGuarded: "Playa con socorrista durante la temporada de baño.",
     apaUnguarded: "Agua de baño oficial (APA), pero sin vigilancia de socorrista garantizada.",

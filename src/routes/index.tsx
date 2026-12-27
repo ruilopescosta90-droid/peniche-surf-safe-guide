@@ -3,6 +3,7 @@ import { ClientOnly, createFileRoute, Link, useLocation } from "@tanstack/react-
 import { ChevronRight, List, LocateFixed, Map as MapIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
+import { BeachAerialCredit, BeachAerialImage } from "@/components/BeachAerialImage";
 import { BeachSheet } from "@/components/BeachSheet";
 import { ForecastPending } from "@/components/ForecastPending";
 import { LanguageMenu } from "@/components/LanguageMenu";
@@ -578,14 +579,16 @@ function Index() {
               {locationHint ?? t.home.enableLocationSort}
             </p>
           )}
+          <BeachAerialCredit className="mt-2 px-1" />
           <ul className="mt-3 grid gap-3">
             {rows.map(({ beach, rec, bath, distance }) => (
               <li key={beach.id}>
                 <button
                   type="button"
                   onClick={() => select(beach.id)}
-                  className="grid min-h-20 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl border border-border bg-card p-4 text-left shadow-card transition-transform active:scale-[0.98]"
+                  className="grid min-h-20 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl border border-border bg-card p-3 text-left shadow-card transition-transform active:scale-[0.98] sm:p-4"
                 >
+                  <BeachAerialImage beach={beach} variant="list" />
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-display text-lg font-bold">{beach.name}</span>
