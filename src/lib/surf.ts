@@ -1,6 +1,6 @@
 // Surf recommendation rules for the Peniche beaches. Pure functions, no I/O.
 
-export type Rating = "Ideal" | "Médio" | "Difícil";
+export type Rating = "Ideal" | "Médio" | "Difícil" | "Evitar" | "Fraco";
 export type Level = "Iniciante" | "Intermédio" | "Avançado";
 export type WindFit = "favorável" | "neutro" | "desfavorável";
 export type Bottom = "Areia" | "Rocha" | "Areia e rocha";
@@ -44,6 +44,7 @@ export interface Recommendation {
 }
 
 export type ReasonKey =
+  | "aboveLevel"
   | "tooBig"
   | "tooSmall"
   | "strongBadWind"
@@ -68,6 +69,18 @@ export function angleDiff(a: number, b: number): number {
 const LIGHT_WIND_KMH = 8;
 const STRONG_WIND_KMH = 25;
 
+/**
+ * Provisional product thresholds, not official safety rules.
+ * TODO: validate exposure factors and thresholds with local lifeguards/surf schools.
+ */
+export const SURF_THRESHOLDS = {
+  tooSmallLocalM: 0.3,
+  idealMinLocalM: 0.5,
+  idealMaxLocalM: 2.5,
+  tooBigLocalM: 3,
+  idealMinPeriodS: 7,
+} as const;
+
 export function windFit(profile: BeachProfile, windDirection: number, windSpeed: number): WindFit {
   if (windSpeed < LIGHT_WIND_KMH) return "favorável";
   const diff = Math.min(
@@ -85,27 +98,35 @@ function levelFor(localWave: number, minLevel: Level): Level {
   return LEVELS.indexOf(bySea) >= LEVELS.indexOf(minLevel) ? bySea : minLevel;
 }
 
-export function recommend(profile: BeachProfile, sea: SeaState): Recommendation {
+export function recommend(
+  profile: BeachProfile,
+  sea: SeaState,
+  userLevel?: Level | null,
+): Recommendation {
   const localWaveHeight = Math.round(sea.waveHeight * profile.exposure * 10) / 10;
   const fit = windFit(profile, sea.windDirection, sea.windSpeed);
   const level = levelFor(localWaveHeight, profile.minLevel);
 
   let rating: Rating;
   let reason: ReasonKey;
-  if (localWaveHeight > 3) {
+  if (localWaveHeight < SURF_THRESHOLDS.tooSmallLocalM) {
+    // Too small is disappointing, not dangerous: keep it distinct from "Difícil".
+    rating = "Fraco";
+    reason = "tooSmall";
+  } else if (userLevel && LEVELS.indexOf(userLevel) < LEVELS.indexOf(level)) {
+    rating = "Evitar";
+    reason = "aboveLevel";
+  } else if (localWaveHeight > SURF_THRESHOLDS.tooBigLocalM) {
     rating = "Difícil";
     reason = "tooBig";
-  } else if (localWaveHeight < 0.3) {
-    rating = "Difícil";
-    reason = "tooSmall";
   } else if (fit === "desfavorável" && sea.windSpeed >= STRONG_WIND_KMH) {
     rating = "Difícil";
     reason = "strongBadWind";
   } else if (
     fit === "favorável" &&
-    localWaveHeight >= 0.5 &&
-    localWaveHeight <= 2.5 &&
-    sea.wavePeriod >= 7
+    localWaveHeight >= SURF_THRESHOLDS.idealMinLocalM &&
+    localWaveHeight <= SURF_THRESHOLDS.idealMaxLocalM &&
+    sea.wavePeriod >= SURF_THRESHOLDS.idealMinPeriodS
   ) {
     rating = "Ideal";
     reason = sea.windSpeed < LIGHT_WIND_KMH ? "lightWind" : "favourableWind";
@@ -125,13 +146,21 @@ export interface TideEvent {
 }
 
 /** Finds high and low tides in an hourly sea-level series, refined between the hours. */
-export function findTides(levels: number[]): TideEvent[] {
+export function findTides(levels: readonly (number | null)[]): TideEvent[] {
   const events: TideEvent[] = [];
   for (let i = 1; i < levels.length - 1; i++) {
     const a = levels[i - 1];
     const b = levels[i];
     const c = levels[i + 1];
-    if (a === undefined || b === undefined || c === undefined) continue;
+    if (
+      a === undefined ||
+      a === null ||
+      b === undefined ||
+      b === null ||
+      c === undefined ||
+      c === null
+    )
+      continue;
     const isHigh = b > a && b >= c;
     const isLow = b < a && b <= c;
     if (!isHigh && !isLow) continue;
@@ -154,13 +183,90 @@ export function formatClock(minutes: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-export type BathState = "calm" | "currents" | "rough";
+export type BathState = "good" | "caution" | "avoid" | "danger";
+export type BathingCover = "guarded" | "unguarded" | "outOfSeason" | "notListed";
+export type BathReasonKey = "localEstimate" | "longPeriod" | "strongWind" | "rockyBottom" | "cover";
 
-/** "Banho / Família": the owner's wave-height limits for swimmers and families. */
-export function bathState(waveHeight: number): BathState {
-  if (waveHeight < 0.8) return "calm";
-  if (waveHeight <= 1.5) return "currents";
-  return "rough";
+export interface BathAssessment {
+  state: BathState;
+  localWaveHeight: number;
+  reasons: BathReasonKey[];
+}
+
+/**
+ * Provisional, conservative product thresholds, not official bathing rules.
+ * TODO: validate with local lifeguards and the APA/local authority before promotion.
+ * Exposure is a hand estimate, so the local height is an estimate, never a measurement.
+ */
+export const BATH_THRESHOLDS = {
+  cautionLocalM: 0.4,
+  cautionPeriodLocalM: 0.3,
+  longPeriodS: 11,
+  avoidLocalM: 0.8,
+  avoidPeriodLocalM: 0.6,
+  avoidPeriodS: 10,
+  dangerLocalM: 1.2,
+  dangerPeriodLocalM: 0.9,
+  rockyAvoidLocalM: 0.6,
+  rockyDangerLocalM: 0.8,
+  cautionWindKmh: 25,
+  avoidWindKmh: 40,
+} as const;
+
+const BATH_ORDER: BathState[] = ["good", "caution", "avoid", "danger"];
+
+function atLeast(current: BathState, minimum: BathState): BathState {
+  return BATH_ORDER.indexOf(current) >= BATH_ORDER.indexOf(minimum) ? current : minimum;
+}
+
+/** Swimming verdict for one beach, using its estimated local height and lifeguard cover. */
+export function bathAssessment(
+  profile: BeachProfile & { bottom?: Bottom },
+  sea: SeaState,
+  cover: BathingCover,
+): BathAssessment {
+  const localWaveHeight = Math.round(sea.waveHeight * profile.exposure * 10) / 10;
+  const reasons: BathReasonKey[] = ["localEstimate"];
+  let state: BathState = "good";
+
+  if (sea.wavePeriod >= BATH_THRESHOLDS.longPeriodS) reasons.push("longPeriod");
+  if (sea.windSpeed >= BATH_THRESHOLDS.cautionWindKmh) reasons.push("strongWind");
+  if (profile.bottom && profile.bottom !== "Areia") reasons.push("rockyBottom");
+  if (cover !== "guarded") reasons.push("cover");
+
+  if (
+    localWaveHeight >= BATH_THRESHOLDS.cautionLocalM ||
+    (localWaveHeight >= BATH_THRESHOLDS.cautionPeriodLocalM &&
+      sea.wavePeriod >= BATH_THRESHOLDS.longPeriodS) ||
+    sea.windSpeed >= BATH_THRESHOLDS.cautionWindKmh ||
+    cover !== "guarded"
+  ) {
+    state = atLeast(state, "caution");
+  }
+  if (
+    localWaveHeight >= BATH_THRESHOLDS.avoidLocalM ||
+    (localWaveHeight >= BATH_THRESHOLDS.avoidPeriodLocalM &&
+      sea.wavePeriod >= BATH_THRESHOLDS.avoidPeriodS) ||
+    sea.windSpeed >= BATH_THRESHOLDS.avoidWindKmh ||
+    (profile.bottom !== undefined &&
+      profile.bottom !== "Areia" &&
+      localWaveHeight >= BATH_THRESHOLDS.rockyAvoidLocalM)
+  ) {
+    state = atLeast(state, "avoid");
+  }
+  if (
+    localWaveHeight >= BATH_THRESHOLDS.dangerLocalM ||
+    (localWaveHeight >= BATH_THRESHOLDS.dangerPeriodLocalM &&
+      sea.wavePeriod >= BATH_THRESHOLDS.avoidPeriodS) ||
+    (profile.bottom !== undefined &&
+      profile.bottom !== "Areia" &&
+      localWaveHeight >= BATH_THRESHOLDS.rockyDangerLocalM) ||
+    (cover !== "guarded" && localWaveHeight >= 1)
+  ) {
+    state = "danger";
+  }
+
+  return { state, localWaveHeight, reasons };
 }
 
 /** Fixed forecast times of the day, Peniche time; "Agora" is the absence of one. */

@@ -43,6 +43,11 @@ const pt = {
       description:
         "Que dados a app Peniche Surf & Mar trata, para quê e como podes exercer os teus direitos.",
     },
+    terms: {
+      title: "Termos de utilização",
+      description:
+        "Natureza indicativa das previsões, fontes, limites e contacto da Peniche Surf & Mar.",
+    },
   },
   privacy: {
     title: "Política de privacidade",
@@ -87,6 +92,39 @@ const pt = {
   language: "Idioma",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["Norte", "Nordeste", "Este", "Sudeste", "Sul", "Sudoeste", "Oeste", "Noroeste"],
+  terms: {
+    title: "Termos de utilização",
+    link: "Termos",
+    back: "Voltar ao mapa",
+    intro: "O que esta app é, de onde vêm os dados e onde estão os limites.",
+    sections: [
+      {
+        title: "Natureza indicativa",
+        paragraphs: [
+          "A Peniche Surf & Mar apresenta indicações segundo previsões e estimativas locais. Não garante segurança, condições do mar, disponibilidade do serviço nem que uma praia esteja adequada para ti.",
+          "Confirma sempre a bandeira, as indicações do nadador-salvador e as condições reais no local. Em emergência, liga 112.",
+        ],
+      },
+      {
+        title: "Fontes e estimativas",
+        paragraphs: [
+          "Ondas e vento vêm da Open-Meteo, com dados sob licença CC BY 4.0. O modelo específico não está identificado na configuração atual.",
+          "Todas as praias usam o mesmo ponto de previsão ao largo. A altura local e os vereditos são estimativas por exposição de cada praia, não medições nem regras oficiais.",
+          "As marés são estimativas derivadas do nível do mar modelado, não uma tabela oficial. Os links da APA são referências oficiais externas; a qualidade da água não está integrada na app.",
+        ],
+      },
+      {
+        title: "Utilização aceitável",
+        paragraphs: [
+          "Usa a app para planear a tua ida à praia, sem a apresentar como garantia de segurança nem como fonte oficial. Não tentes perturbar o serviço nem usar os dados de forma enganosa.",
+        ],
+      },
+      {
+        title: "Responsável e contacto",
+        paragraphs: ["Responsável: [NOME DO RESPONSÁVEL]. Contacto: usa o email indicado abaixo."],
+      },
+    ],
+  },
   nav: {
     label: "Navegação principal",
     beaches: "Praias",
@@ -101,15 +139,12 @@ const pt = {
     errorText: "Algo correu mal. Tenta outra vez ou volta ao início.",
     retry: "Tentar outra vez",
   },
-  rating: { Ideal: "Ideal", Médio: "Médio", Difícil: "Difícil" },
+  rating: { Ideal: "Ideal", Médio: "Médio", Difícil: "Difícil", Evitar: "Evitar", Fraco: "Fraco" },
   level: { Iniciante: "Iniciante", Intermédio: "Intermédio", Avançado: "Avançado" },
-  bath: {
-    calm: "Mar Calmo",
-    currents: "Atenção às Correntes",
-    rough: "Mar Agitado / Perigoso",
-  },
+  bath: { good: "Bom", caution: "Precaução", avoid: "Evitar", danger: "Perigoso" },
   reason: {
     tooBig: "Mar muito grande. Só para surfistas experientes.",
+    aboveLevel: "Acima do teu nível nestas condições. Escolhe uma praia mais abrigada.",
     tooSmall: "Ondas demasiado pequenas para surfar.",
     strongBadWind: "Vento forte e de má direção. Mar desorganizado.",
     lightWind: "Vento fraco e ondas limpas.",
@@ -122,7 +157,21 @@ const pt = {
   day: { Hoje: "Hoje", Amanhã: "Amanhã" },
   home: {
     title: "Praias de Peniche",
+    brandTagline: "A praia certa em Peniche, para o teu nível, agora.",
+    modeLabel: "Atividade",
+    surfMode: "Surf",
+    swimMode: "Banho",
+    levelLabel: "O teu nível de surf",
+    chooseLevel: "Escolhe o teu nível para veres vereditos para ti.",
+    legend: "Verde = favorável para a atividade selecionada. Não significa seguro para banho.",
+    sourceNote:
+      "Fonte: Open-Meteo, dados sob CC BY 4.0. O modelo específico não está identificado na configuração atual. Todas as praias usam o mesmo ponto de previsão ao largo; a diferença local é uma estimativa por exposição, não uma medição.",
+    disclaimer:
+      "Indicação segundo a previsão, não garantia de segurança. Confirma a bandeira, o nadador-salvador e as condições no local.",
+    fetchedAt: (time: string) => `Previsão obtida às ${time} (hora de Lisboa).`,
+    staleWarning: "Estes dados já têm algum tempo. Confirma antes de ir.",
     loadingMap: "A carregar o mapa...",
+    loadingForecast: "A carregar a previsão do mar...",
     mapLabel: "Mapa das praias de Peniche",
     yourLocation: "A tua localização",
     slotsLabel: "Horário da previsão",
@@ -151,7 +200,9 @@ const pt = {
   },
   sheet: {
     enableLocation: "Ativa a localização para veres a distância",
+    close: "Fechar detalhe da praia",
     surf: "Surf",
+    surfForLevel: (level: string) => `Surf para ${level}`,
     bath: "Banho / Família",
     recommendedLevel: "Nível recomendado",
     waveHeight: "Altura da onda",
@@ -161,6 +212,13 @@ const pt = {
     offshoreNote: (height: string) =>
       `Altura ao largo de Peniche. Nesta praia estimamos cerca de ${height} m.`,
     forecastFailed: "Não foi possível carregar a previsão do mar. Tenta mais tarde.",
+    habitualTitle: "Carácter habitual da praia",
+    bathReason: (local: string, period: number, status: string) =>
+      `Estimativa local de ${local} m, período de ${period} s. ${status}`,
+    bathGuarded: "Há nadador-salvador assegurado na época balnear; confirma a bandeira.",
+    bathUnguarded: "Sem nadador-salvador assegurado.",
+    bathOutOfSeason: "Fora da época balnear, sem nadador-salvador assegurado.",
+    bathNotListed: "Vigilância não confirmada na lista oficial da APA.",
     safetyWarning: "Aviso de segurança",
     directions: "Abrir Direções no Google Maps",
     slotTitle: "Vaga Exclusiva Disponível",
@@ -299,6 +357,11 @@ const en: Messages = {
       description:
         "What data the Peniche Surf & Mar app handles, why, and how you can use your rights.",
     },
+    terms: {
+      title: "Terms of use",
+      description:
+        "Indicative nature of the forecasts, sources, limits and contact for Peniche Surf & Mar.",
+    },
   },
   privacy: {
     title: "Privacy policy",
@@ -352,6 +415,39 @@ const en: Messages = {
     "West",
     "North-west",
   ],
+  terms: {
+    title: "Terms of use",
+    link: "Terms",
+    back: "Back to the map",
+    intro: "What this app is, where its data comes from and where its limits are.",
+    sections: [
+      {
+        title: "Indicative nature",
+        paragraphs: [
+          "Peniche Surf & Mar gives indications from forecasts and local estimates. It does not guarantee safety, sea conditions, service availability or that a beach suits you.",
+          "Always check the flag, lifeguard guidance and real conditions on site. In an emergency, call 112.",
+        ],
+      },
+      {
+        title: "Sources and estimates",
+        paragraphs: [
+          "Waves and wind come from Open-Meteo, with data under the CC BY 4.0 licence. The specific model is not identified in the current setup.",
+          "Every beach uses the same offshore forecast point. Local height and verdicts are exposure estimates, not measurements or official rules.",
+          "Tides are estimates derived from modelled sea level, not an official table. APA links are external official references; water quality is not integrated into the app.",
+        ],
+      },
+      {
+        title: "Acceptable use",
+        paragraphs: [
+          "Use the app to plan your beach visit, without presenting it as a safety guarantee or official source. Do not disrupt the service or use its data misleadingly.",
+        ],
+      },
+      {
+        title: "Responsible party and contact",
+        paragraphs: ["Responsible party: [NOME DO RESPONSÁVEL]. Contact: use the email below."],
+      },
+    ],
+  },
   nav: { label: "Main navigation", beaches: "Beaches", safety: "Safety", partners: "Partners" },
   system: {
     notFoundTitle: "Page not found",
@@ -361,11 +457,18 @@ const en: Messages = {
     errorText: "Something went wrong. Try again or go back to the start.",
     retry: "Try again",
   },
-  rating: { Ideal: "Ideal", Médio: "Fair", Difícil: "Difficult" },
+  rating: {
+    Ideal: "Ideal",
+    Médio: "Fair",
+    Difícil: "Difficult",
+    Evitar: "Avoid",
+    Fraco: "Too small",
+  },
   level: { Iniciante: "Beginner", Intermédio: "Intermediate", Avançado: "Advanced" },
-  bath: { calm: "Calm Sea", currents: "Watch for Currents", rough: "Rough / Dangerous Sea" },
+  bath: { good: "Good", caution: "Caution", avoid: "Avoid", danger: "Dangerous" },
   reason: {
     tooBig: "Very big sea. Experienced surfers only.",
+    aboveLevel: "Above your level in these conditions. Choose a more sheltered beach.",
     tooSmall: "Waves too small to surf.",
     strongBadWind: "Strong wind from the wrong direction. Messy sea.",
     lightWind: "Light wind and clean waves.",
@@ -378,7 +481,21 @@ const en: Messages = {
   day: { Hoje: "Today", Amanhã: "Tomorrow" },
   home: {
     title: "Beaches of Peniche",
+    brandTagline: "The right beach in Peniche, for your level, right now.",
+    modeLabel: "Activity",
+    surfMode: "Surf",
+    swimMode: "Swimming",
+    levelLabel: "Your surf level",
+    chooseLevel: "Choose your level to see verdicts for you.",
+    legend: "Green = favourable for the selected activity. It does not mean safe for swimming.",
+    sourceNote:
+      "Source: Open-Meteo, data under CC BY 4.0. The specific model is not identified in the current setup. Every beach uses the same offshore forecast point; local differences are exposure estimates, not measurements.",
+    disclaimer:
+      "An indication from the forecast, not a safety guarantee. Check the flag, lifeguard and conditions on site.",
+    fetchedAt: (time: string) => `Forecast obtained at ${time} (Lisbon time).`,
+    staleWarning: "This data is getting old. Check again before you go.",
     loadingMap: "Loading the map...",
+    loadingForecast: "Loading the sea forecast...",
     mapLabel: "Map of the Peniche beaches",
     yourLocation: "Your location",
     slotsLabel: "Forecast time",
@@ -406,7 +523,9 @@ const en: Messages = {
   },
   sheet: {
     enableLocation: "Turn on location to see the distance",
+    close: "Close beach details",
     surf: "Surf",
+    surfForLevel: (level: string) => `Surf for ${level}`,
     bath: "Swimming / Family",
     recommendedLevel: "Recommended level",
     waveHeight: "Wave height",
@@ -415,6 +534,13 @@ const en: Messages = {
     swell: "Swell",
     offshoreNote: (height) => `Height off Peniche. At this beach we estimate about ${height} m.`,
     forecastFailed: "We could not load the sea forecast. Try again later.",
+    habitualTitle: "Usual character of this beach",
+    bathReason: (local: string, period: number, status: string) =>
+      `Local estimate of ${local} m, ${period} s period. ${status}`,
+    bathGuarded: "Lifeguard cover is assured in season; check the flag.",
+    bathUnguarded: "No lifeguard cover is assured.",
+    bathOutOfSeason: "Outside the bathing season, with no lifeguard assured.",
+    bathNotListed: "Lifeguard cover is not confirmed on the official APA list.",
     safetyWarning: "Safety warning",
     directions: "Open Directions in Google Maps",
     slotTitle: "Exclusive Spot Available",
@@ -550,6 +676,11 @@ const fr: Messages = {
       description:
         "Quelles données l'application Peniche Surf & Mar traite, pourquoi, et comment exercer vos droits.",
     },
+    terms: {
+      title: "Conditions d'utilisation",
+      description:
+        "Nature indicative des prévisions, sources, limites et contact de Peniche Surf & Mar.",
+    },
   },
   privacy: {
     title: "Politique de confidentialité",
@@ -595,6 +726,39 @@ const fr: Messages = {
   language: "Langue",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest"],
+  terms: {
+    title: "Conditions d'utilisation",
+    link: "Conditions",
+    back: "Retour à la carte",
+    intro: "Ce qu'est cette app, d'où viennent ses données et quelles sont ses limites.",
+    sections: [
+      {
+        title: "Nature indicative",
+        paragraphs: [
+          "Peniche Surf & Mar donne des indications issues de prévisions et d'estimations locales. Elle ne garantit ni la sécurité, ni l'état de la mer, ni la disponibilité du service, ni qu'une plage vous convienne.",
+          "Vérifiez toujours le drapeau, les consignes du maître-nageur et les conditions réelles sur place. En urgence, appelez le 112.",
+        ],
+      },
+      {
+        title: "Sources et estimations",
+        paragraphs: [
+          "Les vagues et le vent viennent d'Open-Meteo, avec des données sous licence CC BY 4.0. Le modèle précis n'est pas identifié dans la configuration actuelle.",
+          "Toutes les plages utilisent le même point de prévision au large. La hauteur locale et les verdicts sont des estimations par exposition, pas des mesures ni des règles officielles.",
+          "Les marées sont des estimations dérivées du niveau de la mer modélisé, pas une table officielle. Les liens APA sont des références officielles externes ; la qualité de l'eau n'est pas intégrée à l'app.",
+        ],
+      },
+      {
+        title: "Utilisation acceptable",
+        paragraphs: [
+          "Utilisez l'app pour préparer votre visite, sans la présenter comme une garantie de sécurité ni une source officielle. Ne perturbez pas le service et n'utilisez pas ses données de façon trompeuse.",
+        ],
+      },
+      {
+        title: "Responsable et contact",
+        paragraphs: ["Responsable : [NOME DO RESPONSÁVEL]. Contact : utilisez l'email ci-dessous."],
+      },
+    ],
+  },
   nav: {
     label: "Navigation principale",
     beaches: "Plages",
@@ -609,11 +773,18 @@ const fr: Messages = {
     errorText: "Un problème est survenu. Réessayez ou revenez à l'accueil.",
     retry: "Réessayer",
   },
-  rating: { Ideal: "Idéal", Médio: "Moyen", Difícil: "Difficile" },
+  rating: {
+    Ideal: "Idéal",
+    Médio: "Moyen",
+    Difícil: "Difficile",
+    Evitar: "À éviter",
+    Fraco: "Trop petit",
+  },
   level: { Iniciante: "Débutant", Intermédio: "Intermédiaire", Avançado: "Avancé" },
-  bath: { calm: "Mer calme", currents: "Attention aux courants", rough: "Mer agitée / dangereuse" },
+  bath: { good: "Bon", caution: "Prudence", avoid: "À éviter", danger: "Dangereux" },
   reason: {
     tooBig: "Mer très grosse. Réservé aux surfeurs expérimentés.",
+    aboveLevel: "Au-dessus de votre niveau dans ces conditions. Choisissez une plage plus abritée.",
     tooSmall: "Vagues trop petites pour surfer.",
     strongBadWind: "Vent fort et mal orienté. Mer désordonnée.",
     lightWind: "Vent faible et vagues propres.",
@@ -626,7 +797,21 @@ const fr: Messages = {
   day: { Hoje: "Aujourd'hui", Amanhã: "Demain" },
   home: {
     title: "Plages de Peniche",
+    brandTagline: "La bonne plage à Peniche, pour votre niveau, maintenant.",
+    modeLabel: "Activité",
+    surfMode: "Surf",
+    swimMode: "Baignade",
+    levelLabel: "Votre niveau de surf",
+    chooseLevel: "Choisissez votre niveau pour voir des verdicts adaptés.",
+    legend: "Vert = favorable pour l'activité sélectionnée. Cela ne signifie pas baignade sûre.",
+    sourceNote:
+      "Source : Open-Meteo, données sous CC BY 4.0. Le modèle précis n'est pas identifié dans la configuration actuelle. Toutes les plages utilisent le même point de prévision au large ; la différence locale est une estimation par exposition, pas une mesure.",
+    disclaimer:
+      "Indication selon la prévision, pas une garantie de sécurité. Vérifiez le drapeau, le maître-nageur et les conditions sur place.",
+    fetchedAt: (time: string) => `Prévision obtenue à ${time} (heure de Lisbonne).`,
+    staleWarning: "Ces données datent un peu. Vérifiez avant de partir.",
     loadingMap: "Chargement de la carte...",
+    loadingForecast: "Chargement des prévisions marines...",
     mapLabel: "Carte des plages de Peniche",
     yourLocation: "Votre position",
     slotsLabel: "Heure de la prévision",
@@ -655,7 +840,9 @@ const fr: Messages = {
   },
   sheet: {
     enableLocation: "Activez la localisation pour voir la distance",
+    close: "Fermer le détail de la plage",
     surf: "Surf",
+    surfForLevel: (level: string) => `Surf pour ${level}`,
     bath: "Baignade / Famille",
     recommendedLevel: "Niveau recommandé",
     waveHeight: "Hauteur des vagues",
@@ -665,6 +852,13 @@ const fr: Messages = {
     offshoreNote: (height) =>
       `Hauteur au large de Peniche. Sur cette plage, nous estimons environ ${height} m.`,
     forecastFailed: "Impossible de charger les prévisions marines. Réessayez plus tard.",
+    habitualTitle: "Caractère habituel de cette plage",
+    bathReason: (local: string, period: number, status: string) =>
+      `Estimation locale de ${local} m, période de ${period} s. ${status}`,
+    bathGuarded: "Surveillance assurée en saison ; vérifiez le drapeau.",
+    bathUnguarded: "Aucune surveillance par maître-nageur n'est assurée.",
+    bathOutOfSeason: "Hors saison balnéaire, sans maître-nageur assuré.",
+    bathNotListed: "Surveillance non confirmée dans la liste officielle de l'APA.",
     safetyWarning: "Avertissement de sécurité",
     directions: "Ouvrir l'itinéraire dans Google Maps",
     slotTitle: "Emplacement exclusif disponible",
@@ -803,6 +997,11 @@ const es: Messages = {
       description:
         "Qué datos trata la app Peniche Surf & Mar, para qué y cómo puedes ejercer tus derechos.",
     },
+    terms: {
+      title: "Términos de uso",
+      description:
+        "Naturaleza indicativa de las previsiones, fuentes, límites y contacto de Peniche Surf & Mar.",
+    },
   },
   privacy: {
     title: "Política de privacidad",
@@ -847,6 +1046,39 @@ const es: Messages = {
   language: "Idioma",
   compassShort: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
   compassName: ["norte", "nordeste", "este", "sudeste", "sur", "suroeste", "oeste", "noroeste"],
+  terms: {
+    title: "Términos de uso",
+    link: "Términos",
+    back: "Volver al mapa",
+    intro: "Qué es esta app, de dónde vienen sus datos y cuáles son sus límites.",
+    sections: [
+      {
+        title: "Naturaleza indicativa",
+        paragraphs: [
+          "Peniche Surf & Mar ofrece indicaciones según previsiones y estimaciones locales. No garantiza la seguridad, el estado del mar, la disponibilidad del servicio ni que una playa sea adecuada para ti.",
+          "Comprueba siempre la bandera, las indicaciones del socorrista y las condiciones reales en el lugar. En emergencia, llama al 112.",
+        ],
+      },
+      {
+        title: "Fuentes y estimaciones",
+        paragraphs: [
+          "Las olas y el viento vienen de Open-Meteo, con datos bajo licencia CC BY 4.0. El modelo concreto no está identificado en la configuración actual.",
+          "Todas las playas usan el mismo punto de previsión mar adentro. La altura local y los veredictos son estimaciones por exposición, no mediciones ni normas oficiales.",
+          "Las mareas son estimaciones derivadas del nivel del mar modelado, no una tabla oficial. Los enlaces de la APA son referencias oficiales externas; la calidad del agua no está integrada en la app.",
+        ],
+      },
+      {
+        title: "Uso aceptable",
+        paragraphs: [
+          "Usa la app para planificar tu visita, sin presentarla como garantía de seguridad ni fuente oficial. No perturbes el servicio ni uses sus datos de forma engañosa.",
+        ],
+      },
+      {
+        title: "Responsable y contacto",
+        paragraphs: ["Responsable: [NOME DO RESPONSÁVEL]. Contacto: usa el email indicado abajo."],
+      },
+    ],
+  },
   nav: {
     label: "Navegación principal",
     beaches: "Playas",
@@ -861,15 +1093,18 @@ const es: Messages = {
     errorText: "Algo salió mal. Inténtalo de nuevo o vuelve al inicio.",
     retry: "Intentar de nuevo",
   },
-  rating: { Ideal: "Ideal", Médio: "Medio", Difícil: "Difícil" },
-  level: { Iniciante: "Principiante", Intermédio: "Intermedio", Avançado: "Avanzado" },
-  bath: {
-    calm: "Mar en calma",
-    currents: "Atención a las corrientes",
-    rough: "Mar agitado / peligroso",
+  rating: {
+    Ideal: "Ideal",
+    Médio: "Medio",
+    Difícil: "Difícil",
+    Evitar: "Evitar",
+    Fraco: "Pequeño",
   },
+  level: { Iniciante: "Principiante", Intermédio: "Intermedio", Avançado: "Avanzado" },
+  bath: { good: "Bueno", caution: "Precaución", avoid: "Evitar", danger: "Peligroso" },
   reason: {
     tooBig: "Mar muy grande. Solo para surfistas con experiencia.",
+    aboveLevel: "Por encima de tu nivel en estas condiciones. Elige una playa más resguardada.",
     tooSmall: "Olas demasiado pequeñas para surfear.",
     strongBadWind: "Viento fuerte y de mala dirección. Mar desordenado.",
     lightWind: "Viento flojo y olas limpias.",
@@ -882,7 +1117,21 @@ const es: Messages = {
   day: { Hoje: "Hoy", Amanhã: "Mañana" },
   home: {
     title: "Playas de Peniche",
+    brandTagline: "La playa adecuada en Peniche, para tu nivel, ahora.",
+    modeLabel: "Actividad",
+    surfMode: "Surf",
+    swimMode: "Baño",
+    levelLabel: "Tu nivel de surf",
+    chooseLevel: "Elige tu nivel para ver veredictos para ti.",
+    legend: "Verde = favorable para la actividad seleccionada. No significa baño seguro.",
+    sourceNote:
+      "Fuente: Open-Meteo, datos bajo CC BY 4.0. El modelo concreto no está identificado en la configuración actual. Todas las playas usan el mismo punto de previsión mar adentro; la diferencia local es una estimación por exposición, no una medición.",
+    disclaimer:
+      "Indicación según la previsión, no una garantía de seguridad. Comprueba la bandera, el socorrista y las condiciones en el lugar.",
+    fetchedAt: (time: string) => `Previsión obtenida a las ${time} (hora de Lisboa).`,
+    staleWarning: "Estos datos ya tienen algo de tiempo. Comprueba antes de ir.",
     loadingMap: "Cargando el mapa...",
+    loadingForecast: "Cargando la previsión del mar...",
     mapLabel: "Mapa de las playas de Peniche",
     yourLocation: "Tu ubicación",
     slotsLabel: "Hora de la previsión",
@@ -911,7 +1160,9 @@ const es: Messages = {
   },
   sheet: {
     enableLocation: "Activa la ubicación para ver la distancia",
+    close: "Cerrar el detalle de la playa",
     surf: "Surf",
+    surfForLevel: (level: string) => `Surf para ${level}`,
     bath: "Baño / Familia",
     recommendedLevel: "Nivel recomendado",
     waveHeight: "Altura de la ola",
@@ -921,6 +1172,13 @@ const es: Messages = {
     offshoreNote: (height) =>
       `Altura mar adentro frente a Peniche. En esta playa estimamos unos ${height} m.`,
     forecastFailed: "No se pudo cargar la previsión del mar. Inténtalo más tarde.",
+    habitualTitle: "Carácter habitual de esta playa",
+    bathReason: (local: string, period: number, status: string) =>
+      `Estimación local de ${local} m, periodo de ${period} s. ${status}`,
+    bathGuarded: "Hay socorrista asegurado en temporada; comprueba la bandera.",
+    bathUnguarded: "No hay socorrista asegurado.",
+    bathOutOfSeason: "Fuera de la temporada de baño, sin socorrista asegurado.",
+    bathNotListed: "Vigilancia no confirmada en la lista oficial de la APA.",
     safetyWarning: "Aviso de seguridad",
     directions: "Abrir indicaciones en Google Maps",
     slotTitle: "Plaza exclusiva disponible",

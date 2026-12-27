@@ -6,7 +6,7 @@ import { detectLang, MESSAGES } from "@/lib/messages";
 import { CATEGORIES, SERVICES } from "@/lib/partners";
 import {
   addDays,
-  bathState,
+  bathAssessment,
   distanceKm,
   findTides,
   formatKm,
@@ -75,6 +75,26 @@ describe("recommendation", () => {
     const r = recommend(beach("supertubos"), { ...SEA, waveHeight: 4, windDirection: 0 });
     expect(r.rating).toBe("Difícil");
     expect(r.level).toBe("Avançado");
+  });
+
+  it("never rates Supertubos as Ideal for a beginner", () => {
+    const r = recommend(
+      beach("supertubos"),
+      { waveHeight: 1.6, wavePeriod: 12, windSpeed: 10, windDirection: 0 },
+      "Iniciante",
+    );
+    expect(r.rating).toBe("Evitar");
+    expect(r.reason).toBe("aboveLevel");
+  });
+
+  it("calls a tiny sea Fraco, not dangerous", () => {
+    const r = recommend(
+      beach("cantinho-da-baia"),
+      { waveHeight: 0.4, wavePeriod: 8, windSpeed: 5, windDirection: 180 },
+      "Iniciante",
+    );
+    expect(r.rating).toBe("Fraco");
+    expect(r.reason).toBe("tooSmall");
   });
 
   it("keeps Supertubos and Molhe Leste for experienced surfers", () => {
@@ -164,11 +184,26 @@ describe("APA bathing season and lifeguards", () => {
 });
 
 describe("Banho / Família", () => {
-  it("is calm under 0,8 m, watch the currents up to 1,5 m, rough above", () => {
-    expect(bathState(0.79)).toBe("calm");
-    expect(bathState(0.8)).toBe("currents");
-    expect(bathState(1.5)).toBe("currents");
-    expect(bathState(1.51)).toBe("rough");
+  const sea = { waveHeight: 1.6, wavePeriod: 12, windSpeed: 14, windDirection: 0 };
+
+  it("differentiates sheltered and exposed beaches on the same offshore sea", () => {
+    expect(bathAssessment(beach("prainha"), sea, "outOfSeason").state).toBe("avoid");
+    expect(bathAssessment(beach("porto-da-areia-sul"), sea, "unguarded").state).toBe("danger");
+    expect(bathAssessment(beach("supertubos"), sea, "outOfSeason").state).toBe("danger");
+  });
+
+  it("only calls swimming good with confirmed lifeguard cover and calm local conditions", () => {
+    const calm = { waveHeight: 0.5, wavePeriod: 8, windSpeed: 10, windDirection: 0 };
+    expect(bathAssessment(beach("prainha"), calm, "guarded").state).toBe("good");
+    expect(bathAssessment(beach("prainha"), calm, "outOfSeason").state).toBe("caution");
+    expect(bathAssessment(beach("belgas"), calm, "notListed").state).toBe("caution");
+  });
+
+  it("explains the local estimate and cover in its reasons", () => {
+    const result = bathAssessment(beach("porto-da-areia-sul"), sea, "unguarded");
+    expect(result.localWaveHeight).toBe(0.8);
+    expect(result.reasons).toContain("localEstimate");
+    expect(result.reasons).toContain("cover");
   });
 });
 

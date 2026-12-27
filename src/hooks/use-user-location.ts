@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { LatLon } from "@/lib/surf";
 
-export type LocationStatus = "pending" | "granted" | "denied" | "unavailable";
+export type LocationStatus = "idle" | "pending" | "granted" | "denied" | "unavailable";
 
-/** Asks for the phone's GPS on mount and keeps following the position. */
+/** Asks for GPS only when start/retry is called from a user action. */
 export function useUserLocation() {
   const [position, setPosition] = useState<LatLon | null>(null);
-  const [status, setStatus] = useState<LocationStatus>("pending");
+  const [status, setStatus] = useState<LocationStatus>("idle");
   const watchId = useRef<number | null>(null);
 
   const start = useCallback(() => {
@@ -15,7 +15,7 @@ export function useUserLocation() {
       setStatus("unavailable");
       return;
     }
-    if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
+    if (watchId.current !== null) navigator.geolocation?.clearWatch(watchId.current);
     setStatus((s) => (s === "granted" ? s : "pending"));
     watchId.current = navigator.geolocation.watchPosition(
       (pos) => {
@@ -27,12 +27,12 @@ export function useUserLocation() {
     );
   }, []);
 
-  useEffect(() => {
-    start();
-    return () => {
-      if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
-    };
-  }, [start]);
+  useEffect(
+    () => () => {
+      if (watchId.current !== null) navigator.geolocation?.clearWatch(watchId.current);
+    },
+    [],
+  );
 
   return { position, status, retry: start };
 }

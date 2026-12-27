@@ -3,13 +3,19 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
 
-import type { LatLon, Rating } from "@/lib/surf";
+import type { LatLon } from "@/lib/surf";
+
+export type PinTone = "ideal" | "medio" | "dificil" | "none";
 
 export interface MapBeach extends LatLon {
   id: string;
   /** Accessible name of the pin, in the visitor's language. */
   title: string;
-  rating: Rating | null;
+  /** Short visible state word for the selected activity. */
+  label: string;
+  /** Activity glyph shown before the word; meaning never relies on colour alone. */
+  glyph: string;
+  tone: PinTone;
 }
 
 interface Props {
@@ -24,16 +30,28 @@ interface Props {
 }
 
 const CENTER: L.LatLngTuple = [39.365, -9.355];
-const GLYPH: Record<Rating, string> = { Ideal: "✓", Médio: "~", Difícil: "!" };
-const KEY: Record<Rating, string> = { Ideal: "ideal", Médio: "medio", Difícil: "dificil" };
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) =>
+    char === "&"
+      ? "&amp;"
+      : char === "<"
+        ? "&lt;"
+        : char === ">"
+          ? "&gt;"
+          : char === '"'
+            ? "&quot;"
+            : "&#39;",
+  );
+}
 
 function pinIcon(beach: MapBeach, selected: boolean): L.DivIcon {
-  const size = selected ? 48 : 38;
+  const width = selected ? 92 : 84;
+  const height = selected ? 38 : 34;
   return L.divIcon({
     className: "",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size],
-    html: `<span class="beach-pin" data-rating="${beach.rating ? KEY[beach.rating] : "none"}" data-selected="${selected}"><span>${beach.rating ? GLYPH[beach.rating] : "·"}</span></span>`,
+    iconSize: [width, height],
+    iconAnchor: [width / 2, height],
+    html: `<span class="beach-pin" data-rating="${beach.tone}" data-selected="${selected}"><span aria-hidden="true">${escapeHtml(beach.glyph)}</span><span>${escapeHtml(beach.label)}</span></span>`,
   });
 }
 

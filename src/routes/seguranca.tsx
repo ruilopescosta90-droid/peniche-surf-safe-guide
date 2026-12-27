@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Anchor, ArrowDown, ArrowUp, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { ForecastPending } from "@/components/ForecastPending";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { BEACHES } from "@/lib/beaches";
@@ -13,6 +14,7 @@ import { formatClock } from "@/lib/surf";
 
 export const Route = createFileRoute("/seguranca")({
   loader: ({ context }) => context.queryClient.ensureQueryData(conditionsQuery),
+  pendingComponent: ForecastPending,
   head: ({ matches }) => ({ meta: pageMeta("safety", langOf(matches)) }),
   component: SafetyPage,
 });
@@ -136,6 +138,9 @@ function SafetyPage() {
         <p className="pb-2 text-center">
           <Link to="/privacidade" className="text-sm font-medium underline underline-offset-4">
             {t.privacy.link}
+          </Link>
+          <Link to="/termos" className="text-sm font-medium underline underline-offset-4">
+            {t.terms.link}
           </Link>
         </p>
       </div>
