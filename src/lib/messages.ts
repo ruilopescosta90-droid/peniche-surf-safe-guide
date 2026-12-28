@@ -75,7 +75,7 @@ const pt = {
       {
         title: "Serviços externos",
         paragraphs: [
-          "Para mostrar a previsão, o mapa e os tipos de letra, o teu navegador contacta serviços de terceiros: Open-Meteo (ondas, vento e marés), OpenStreetMap (mapa) e Google Fonts (tipos de letra). Se abrires um link de direções ou de um parceiro, passas para o Google Maps. Estes serviços podem ver o teu endereço IP, como em qualquer página da internet. Não lhes enviamos a tua localização.",
+          "Para mostrar a previsão, o mapa e os tipos de letra, o teu navegador contacta serviços de terceiros: Open-Meteo (ondas, vento e marés), OpenStreetMap (mapa) e Google Fonts (tipos de letra). Na página de Parceiros, os cartões dos Serviços Essenciais incorporam mapas do Google Maps, por isso o navegador contacta o Google ao mostrar esses cartões. Se abrires um link de direções ou de um parceiro, passas para o Google Maps. Estes serviços podem ver o teu endereço IP, como em qualquer página da internet. Não lhes enviamos a tua localização.",
         ],
       },
       {
@@ -315,6 +315,7 @@ const pt = {
     inviteButton: "Anuncia aqui",
     serviceType: { laundry: "Lavandaria Self-Service", motorhome: "Parque de Autocaravanas" },
     openMaps: "Abrir no Google Maps",
+    mapOf: "Mapa de",
     advertise: "Tens um negócio em Peniche? Anuncia aqui",
   },
   feedback: {
@@ -435,7 +436,7 @@ const en: Messages = {
       {
         title: "External services",
         paragraphs: [
-          "To show the forecast, the map and the fonts, your browser contacts third-party services: Open-Meteo (waves, wind and tides), OpenStreetMap (map) and Google Fonts (fonts). If you open a directions link or a partner link, you move to Google Maps. These services can see your IP address, as on any web page. We do not send them your location.",
+          "To show the forecast, the map and the fonts, your browser contacts third-party services: Open-Meteo (waves, wind and tides), OpenStreetMap (map) and Google Fonts (fonts). On the Partners page, Essential Services cards embed Google Maps, so your browser contacts Google when showing those cards. If you open a directions link or a partner link, you move to Google Maps. These services can see your IP address, as on any web page. We do not send them your location.",
         ],
       },
       {
@@ -677,6 +678,7 @@ const en: Messages = {
     inviteButton: "Advertise here",
     serviceType: { laundry: "Self-Service Laundry", motorhome: "Motorhome Park" },
     openMaps: "Open in Google Maps",
+    mapOf: "Map of",
     advertise: "Do you have a business in Peniche? Advertise here",
   },
   feedback: {
@@ -796,7 +798,7 @@ const fr: Messages = {
       {
         title: "Services externes",
         paragraphs: [
-          "Pour afficher les prévisions, la carte et les polices, votre navigateur contacte des services tiers : Open-Meteo (vagues, vent et marées), OpenStreetMap (carte) et Google Fonts (polices). Si vous ouvrez un lien d'itinéraire ou de partenaire, vous passez sur Google Maps. Ces services peuvent voir votre adresse IP, comme sur n'importe quel site web. Nous ne leur envoyons pas votre localisation.",
+          "Pour afficher les prévisions, la carte et les polices, votre navigateur contacte des services tiers : Open-Meteo (vagues, vent et marées), OpenStreetMap (carte) et Google Fonts (polices). Sur la page Partenaires, les cartes des Services essentiels intègrent Google Maps : votre navigateur contacte donc Google pour les afficher. Si vous ouvrez un lien d'itinéraire ou de partenaire, vous passez sur Google Maps. Ces services peuvent voir votre adresse IP, comme sur n'importe quel site web. Nous ne leur envoyons pas votre localisation.",
         ],
       },
       {
@@ -1039,6 +1041,7 @@ const fr: Messages = {
     inviteButton: "Annoncez ici",
     serviceType: { laundry: "Laverie libre-service", motorhome: "Aire de camping-cars" },
     openMaps: "Ouvrir dans Google Maps",
+    mapOf: "Carte de",
     advertise: "Vous avez un commerce à Peniche ? Annoncez ici",
   },
   feedback: {
@@ -1158,7 +1161,7 @@ const es: Messages = {
       {
         title: "Servicios externos",
         paragraphs: [
-          "Para mostrar la previsión, el mapa y las fuentes, tu navegador contacta con servicios de terceros: Open-Meteo (olas, viento y mareas), OpenStreetMap (mapa) y Google Fonts (fuentes). Si abres un enlace de ruta o de un socio, pasas a Google Maps. Estos servicios pueden ver tu dirección IP, como en cualquier página web. No les enviamos tu ubicación.",
+          "Para mostrar la previsión, el mapa y las fuentes, tu navegador contacta con servicios de terceros: Open-Meteo (olas, viento y mareas), OpenStreetMap (mapa) y Google Fonts (fuentes). En la página de Socios, las tarjetas de Servicios Esenciales incorporan Google Maps, por lo que tu navegador contacta con Google al mostrarlas. Si abres un enlace de ruta o de un socio, pasas a Google Maps. Estos servicios pueden ver tu dirección IP, como en cualquier página web. No les enviamos tu ubicación.",
         ],
       },
       {
@@ -1399,6 +1402,7 @@ const es: Messages = {
     inviteButton: "Anúnciate aquí",
     serviceType: { laundry: "Lavandería autoservicio", motorhome: "Área de autocaravanas" },
     openMaps: "Abrir en Google Maps",
+    mapOf: "Mapa de",
     advertise: "¿Tienes un negocio en Peniche? Anúnciate aquí",
   },
   feedback: {

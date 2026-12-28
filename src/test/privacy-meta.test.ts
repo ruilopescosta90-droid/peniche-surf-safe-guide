@@ -59,7 +59,14 @@ describe("privacy policy", () => {
       const p = MESSAGES[lang].privacy;
       expect(p.sections, lang).toHaveLength(MESSAGES.pt.privacy.sections.length);
       const all = p.sections.flatMap((s) => s.paragraphs).join(" ");
-      for (const service of ["Umami", "Open-Meteo", "OpenStreetMap", "Google Fonts", "cnpd.pt"]) {
+      for (const service of [
+        "Umami",
+        "Open-Meteo",
+        "OpenStreetMap",
+        "Google Fonts",
+        "Google Maps",
+        "cnpd.pt",
+      ]) {
         expect(all, `${lang} ${service}`).toContain(service);
       }
     }
