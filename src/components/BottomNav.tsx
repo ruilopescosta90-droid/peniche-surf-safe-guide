@@ -13,6 +13,7 @@ const TABS = [
 export function BottomNav() {
   const { pathname } = useLocation();
   const { t } = useI18n();
+  if (pathname.startsWith("/admin")) return null;
   const isActive = (to: string) =>
     to === "/" ? pathname === "/" || pathname.startsWith("/praias") : pathname.startsWith(to);
 
