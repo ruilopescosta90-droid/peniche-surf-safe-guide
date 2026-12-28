@@ -14,8 +14,95 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          entity: string
+          entity_id: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity: string
+          entity_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity?: string
+          entity_id?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      beach_content: {
+        Row: {
+          bath_exposure: number | null
+          bath_shelter: string | null
+          beach_id: string
+          min_level: string | null
+          name: string | null
+          needs_review: boolean
+          surf_exposure: number | null
+          surf_kind: string | null
+          updated_at: string
+          updated_by: string | null
+          warning_en: string | null
+          warning_es: string | null
+          warning_fr: string | null
+          warning_pt: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bath_exposure?: number | null
+          bath_shelter?: string | null
+          beach_id: string
+          min_level?: string | null
+          name?: string | null
+          needs_review?: boolean
+          surf_exposure?: number | null
+          surf_kind?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          warning_en?: string | null
+          warning_es?: string | null
+          warning_fr?: string | null
+          warning_pt?: string | null
+        }
+        Update: {
+          bath_exposure?: number | null
+          bath_shelter?: string | null
+          beach_id?: string
+          min_level?: string | null
+          name?: string | null
+          needs_review?: boolean
+          surf_exposure?: number | null
+          surf_kind?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          warning_en?: string | null
+          warning_es?: string | null
+          warning_fr?: string | null
+          warning_pt?: string | null
+        }
+        Relationships: []
+      }
       beach_feedback: {
         Row: {
+          admin_note: string | null
           bath_correct: boolean | null
           bath_verdict: string | null
           beach_id: string
@@ -28,6 +115,9 @@ export type Database = {
           lang: string
           message: string
           mode: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
           surf_correct: boolean | null
           surf_verdict: string | null
           user_level: string | null
@@ -35,6 +125,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_note?: string | null
           bath_correct?: boolean | null
           bath_verdict?: string | null
           beach_id: string
@@ -47,12 +138,16 @@ export type Database = {
           lang: string
           message?: string
           mode: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
           surf_correct?: boolean | null
           surf_verdict?: string | null
           user_level?: string | null
           when_label: string
         }
         Update: {
+          admin_note?: string | null
           bath_correct?: boolean | null
           bath_verdict?: string | null
           beach_id?: string
@@ -65,10 +160,74 @@ export type Database = {
           lang?: string
           message?: string
           mode?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
           surf_correct?: boolean | null
           surf_verdict?: string | null
           user_level?: string | null
           when_label?: string
+        }
+        Relationships: []
+      }
+      manual_assessments: {
+        Row: {
+          author_label: string
+          bath_state: string | null
+          beach_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          justification: string | null
+          mode: string
+          note_en: string | null
+          note_es: string | null
+          note_fr: string | null
+          note_pt: string
+          revoked_at: string | null
+          starts_at: string
+          surf_level: string | null
+          surf_rating: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_label: string
+          bath_state?: string | null
+          beach_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          id?: string
+          justification?: string | null
+          mode: string
+          note_en?: string | null
+          note_es?: string | null
+          note_fr?: string | null
+          note_pt: string
+          revoked_at?: string | null
+          starts_at: string
+          surf_level?: string | null
+          surf_rating?: string | null
+        }
+        Update: {
+          author_label?: string
+          bath_state?: string | null
+          beach_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          justification?: string | null
+          mode?: string
+          note_en?: string | null
+          note_es?: string | null
+          note_fr?: string | null
+          note_pt?: string
+          revoked_at?: string | null
+          starts_at?: string
+          surf_level?: string | null
+          surf_rating?: string | null
         }
         Relationships: []
       }
@@ -103,6 +262,114 @@ export type Database = {
           message?: string
           name?: string
           phone?: string | null
+        }
+        Relationships: []
+      }
+      partners: {
+        Row: {
+          active: boolean
+          beach_id: string | null
+          category: string
+          created_at: string
+          description_en: string | null
+          description_pt: string | null
+          id: string
+          name: string
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          beach_id?: string | null
+          category: string
+          created_at?: string
+          description_en?: string | null
+          description_pt?: string | null
+          id?: string
+          name: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Update: {
+          active?: boolean
+          beach_id?: string | null
+          category?: string
+          created_at?: string
+          description_en?: string | null
+          description_pt?: string | null
+          id?: string
+          name?: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Relationships: []
+      }
+      seo_pages: {
+        Row: {
+          description: string
+          lang: string
+          page_key: string
+          slug: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          description: string
+          lang: string
+          page_key: string
+          slug: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          description?: string
+          lang?: string
+          page_key?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          contact_email: string | null
+          id: number
+          legal_note_en: string | null
+          legal_note_pt: string | null
+          legal_owner: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contact_email?: string | null
+          id: number
+          legal_note_en?: string | null
+          legal_note_pt?: string | null
+          legal_owner?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          contact_email?: string | null
+          id?: number
+          legal_note_en?: string | null
+          legal_note_pt?: string | null
+          legal_owner?: string | null
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }

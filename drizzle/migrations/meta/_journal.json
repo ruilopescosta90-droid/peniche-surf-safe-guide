@@ -29,6 +29,13 @@
       "when": 1798411086105,
       "tag": "0003_beach_feedback_revoke_default_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798453314409,
+      "tag": "0004_backend_admin",
+      "breakpoints": true
     }
   ]
 }
