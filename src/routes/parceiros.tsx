@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getBeach } from "@/lib/beaches";
 import { useI18n } from "@/lib/i18n";
 import { langOf, pageMeta } from "@/lib/page-meta";
-import { CATEGORIES, SERVICES, serviceMapEmbedUrl } from "@/lib/partners";
+import { CATEGORIES, SERVICES } from "@/lib/partners";
 
 interface ParceirosSearch {
   /** Beach whose "Vaga Exclusiva" opened the contact form. */
@@ -73,13 +73,13 @@ function PartnersPage() {
                     key={service.mapsUrl}
                     className="overflow-hidden rounded-3xl border border-border bg-card shadow-card"
                   >
-                    <iframe
-                      title={`${t.partners.mapOf} ${service.name}`}
-                      src={serviceMapEmbedUrl(service)}
+                    <img
+                      src={service.image}
+                      alt={`${t.partners.photoOf} ${service.name}`}
+                      width={960}
+                      height={600}
                       loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="h-44 w-full border-0"
-                      allowFullScreen
+                      className="h-44 w-full object-cover"
                     />
                     <div className="p-4">
                       <h3 className="text-lg font-bold">{service.name}</h3>
