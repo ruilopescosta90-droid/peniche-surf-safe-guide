@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getBeach } from "@/lib/beaches";
 import { useI18n } from "@/lib/i18n";
 import { langOf, pageMeta } from "@/lib/page-meta";
-import { CATEGORIES, SERVICES } from "@/lib/partners";
+import { CATEGORIES, SERVICES, serviceMapEmbedUrl } from "@/lib/partners";
 
 interface ParceirosSearch {
   /** Beach whose "Vaga Exclusiva" opened the contact form. */
@@ -71,23 +71,33 @@ function PartnersPage() {
                 {SERVICES.map((service) => (
                   <li
                     key={service.mapsUrl}
-                    className="rounded-3xl border border-border bg-card p-4 shadow-card"
+                    className="overflow-hidden rounded-3xl border border-border bg-card shadow-card"
                   >
-                    <h3 className="text-lg font-bold">{service.name}</h3>
-                    <p className="mt-0.5 text-sm font-medium text-muted-foreground">
-                      {t.partners.serviceType[service.type]}
-                    </p>
-                    <Button asChild variant="outline" size="xl" className="mt-3 w-full border-2">
-                      <a
-                        href={service.mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-umami-event="service-maps"
-                        data-umami-event-service={service.name}
-                      >
-                        <MapPin /> {t.partners.openMaps}
-                      </a>
-                    </Button>
+                    <iframe
+                      title={`${t.partners.mapOf} ${service.name}`}
+                      src={serviceMapEmbedUrl(service)}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      className="h-44 w-full border-0"
+                      allowFullScreen
+                    />
+                    <div className="p-4">
+                      <h3 className="text-lg font-bold">{service.name}</h3>
+                      <p className="mt-0.5 text-sm font-medium text-muted-foreground">
+                        {t.partners.serviceType[service.type]} · {service.address}
+                      </p>
+                      <Button asChild variant="outline" size="xl" className="mt-3 w-full border-2">
+                        <a
+                          href={service.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-umami-event="service-maps"
+                          data-umami-event-service={service.name}
+                        >
+                          <MapPin /> {t.partners.openMaps}
+                        </a>
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
