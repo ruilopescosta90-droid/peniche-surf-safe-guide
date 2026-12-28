@@ -228,6 +228,9 @@ const pt = {
       `Altura ao largo de Peniche. Nesta praia estimamos cerca de ${height} m.`,
     forecastFailed: "Não foi possível carregar a previsão do mar. Tenta mais tarde.",
     habitualTitle: "Carácter habitual da praia",
+    manualTitle: "Parecer manual",
+    manualUntil: (when: string, author: string) =>
+      `Válido até ${when} · por ${author}. Não é garantia de segurança; confirma bandeira e nadador-salvador.`,
     bathReason: (local: string, period: number, status: string) =>
       `Estimativa local de ${local} m, período de ${period} s. ${status}`,
     bathGuarded: "Há nadador-salvador assegurado na época balnear; confirma a bandeira.",
@@ -588,6 +591,9 @@ const en: Messages = {
     offshoreNote: (height) => `Height off Peniche. At this beach we estimate about ${height} m.`,
     forecastFailed: "We could not load the sea forecast. Try again later.",
     habitualTitle: "Usual character of this beach",
+    manualTitle: "Manual assessment",
+    manualUntil: (when: string, author: string) =>
+      `Valid until ${when} · by ${author}. Not a safety guarantee; check the flag and lifeguard.`,
     bathReason: (local: string, period: number, status: string) =>
       `Local estimate of ${local} m, ${period} s period. ${status}`,
     bathGuarded: "Lifeguard cover is assured in season; check the flag.",
@@ -945,6 +951,9 @@ const fr: Messages = {
       `Hauteur au large de Peniche. Sur cette plage, nous estimons environ ${height} m.`,
     forecastFailed: "Impossible de charger les prévisions marines. Réessayez plus tard.",
     habitualTitle: "Caractère habituel de cette plage",
+    manualTitle: "Avis manuel",
+    manualUntil: (when: string, author: string) =>
+      `Valable jusqu’à ${when} · par ${author}. Ce n’est pas une garantie de sécurité ; vérifie le drapeau et le maître-nageur.`,
     bathReason: (local: string, period: number, status: string) =>
       `Estimation locale de ${local} m, période de ${period} s. ${status}`,
     bathGuarded: "Surveillance assurée en saison ; vérifiez le drapeau.",
@@ -1304,6 +1313,9 @@ const es: Messages = {
       `Altura mar adentro frente a Peniche. En esta playa estimamos unos ${height} m.`,
     forecastFailed: "No se pudo cargar la previsión del mar. Inténtalo más tarde.",
     habitualTitle: "Carácter habitual de esta playa",
+    manualTitle: "Valoración manual",
+    manualUntil: (when: string, author: string) =>
+      `Válida hasta ${when} · por ${author}. No es una garantía de seguridad; confirma la bandera y el socorrista.`,
     bathReason: (local: string, period: number, status: string) =>
       `Estimación local de ${local} m, periodo de ${period} s. ${status}`,
     bathGuarded: "Hay socorrista asegurado en temporada; comprueba la bandera.",

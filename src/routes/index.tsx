@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ClientOnly, createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { ChevronRight, List, LocateFixed, Map as MapIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +11,14 @@ import { ModeSelector } from "@/components/ModeSelector";
 import { BathBadge, RatingBadge } from "@/components/RatingBadge";
 import { useUserLocation } from "@/hooks/use-user-location";
 import { bathingStatus } from "@/lib/bathing";
+import {
+  activeManualFor,
+  applyManualBath,
+  applyManualSurf,
+  EMPTY_PUBLIC_CONTENT,
+  mergeBeaches,
+} from "@/lib/admin-logic";
+import { getPublicContent } from "@/lib/admin.functions";
 import { BEACHES, getBeach } from "@/lib/beaches";
 import { conditionsQuery } from "@/lib/conditions";
 import { useI18n } from "@/lib/i18n";
@@ -168,16 +176,45 @@ function Index() {
     activeTimeButtonRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [chosen, tomorrow, isList]);
 
+  const { data: publicContent = EMPTY_PUBLIC_CONTENT } = useQuery({
+    queryKey: ["public-content"],
+    queryFn: () => getPublicContent(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const beaches = useMemo(
+    () => mergeBeaches(BEACHES, publicContent.beaches),
+    [publicContent.beaches],
+  );
+
   const rows = useMemo(() => {
-    const list = BEACHES.map((beach) => ({
-      beach,
-      rec: sea ? recommend(beach, sea, userLevel) : null,
-      bath: sea ? bathAssessment(beach, sea, bathingStatus(beach.id, shownDate).kind) : null,
-      distance: position ? distanceKm(position, beach) : null,
-    }));
+    const list = beaches.map((beach) => {
+      const cover = bathingStatus(beach.id, shownDate).kind;
+      const automaticRec = sea ? recommend(beach, sea, userLevel) : null;
+      const automaticBath = sea ? bathAssessment(beach, sea, cover) : null;
+      return {
+        beach,
+        rec: automaticRec
+          ? applyManualSurf(
+              beach,
+              automaticRec,
+              activeManualFor(publicContent.manual, beach.id, "surf"),
+              userLevel,
+            )
+          : null,
+        bath: automaticBath
+          ? applyManualBath(
+              automaticBath,
+              activeManualFor(publicContent.manual, beach.id, "banho"),
+              cover,
+            )
+          : null,
+        distance: position ? distanceKm(position, beach) : null,
+      };
+    });
     if (position) list.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
     return list;
-  }, [sea, position, userLevel, shownDate]);
+  }, [beaches, publicContent.manual, sea, position, userLevel, shownDate]);
 
   const mapBeaches = useMemo(
     () =>
@@ -255,7 +292,7 @@ function Index() {
     }
   }, [location.searchStr, navigate]);
 
-  const selected = search.praia ? (getBeach(search.praia) ?? null) : null;
+  const selected = search.praia ? (beaches.find((b) => b.id === search.praia) ?? null) : null;
   const selectedRow = selected ? rows.find((r) => r.beach.id === selected.id) : undefined;
 
   const select = (id: string | undefined) => {
@@ -705,6 +742,13 @@ function Index() {
         userLevel={userLevel}
         bath={selectedRow?.bath ?? null}
         distance={selectedRow?.distance ?? null}
+        manual={
+          selected
+            ? publicContent.manual.filter(
+                (m) => m.beachId === selected.id && activeManualFor([m], m.beachId, m.mode),
+              )
+            : []
+        }
         onClose={() => select(undefined)}
         onRetry={() => void refetch()}
       />

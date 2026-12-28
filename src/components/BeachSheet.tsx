@@ -14,6 +14,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { manualNote, type ManualAssessment } from "@/lib/admin-logic";
 import { bathingStatus } from "@/lib/bathing";
 import { directionsUrl, type Beach } from "@/lib/beaches";
 import type { SlotConditions } from "@/lib/conditions";
@@ -42,6 +43,7 @@ interface Props {
   userLevel: Level | null;
   bath: BathAssessment | null;
   distance: number | null;
+  manual?: ManualAssessment[];
   onClose: () => void;
   onRetry: () => void;
 }
@@ -69,6 +71,7 @@ export function BeachSheet({
   userLevel,
   bath,
   distance,
+  manual = [],
   onClose,
   onRetry,
 }: Props) {
@@ -205,6 +208,30 @@ export function BeachSheet({
                 </button>
               </div>
             )}
+
+            {manual.map((item) => (
+              <div
+                key={item.id}
+                className="mt-4 rounded-2xl border-2 border-primary bg-accent/40 p-3"
+              >
+                <p className="text-sm font-bold uppercase tracking-wide">
+                  {t.sheet.manualTitle} · {item.mode === "surf" ? t.home.surfMode : t.home.swimMode}
+                </p>
+                <p className="mt-1 text-base">{manualNote(item, lang)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {t.sheet.manualUntil(
+                    new Intl.DateTimeFormat(t.htmlLang, {
+                      timeZone: "Europe/Lisbon",
+                      day: "2-digit",
+                      month: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }).format(new Date(item.expiresAt)),
+                    item.authorLabel,
+                  )}
+                </p>
+              </div>
+            ))}
 
             <div className="mt-4 rounded-2xl border-2 border-rating-medio bg-card p-3">
               <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide">
