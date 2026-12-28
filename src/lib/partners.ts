@@ -18,12 +18,9 @@ export interface Service {
   lng: number;
   /** Google Maps link given by the owner. */
   mapsUrl: string;
-}
-
-/** Official Google Maps embed for a service card (no copied photos). */
-export function serviceMapEmbedUrl(service: Service): string {
-  const q = encodeURIComponent(`${service.lat},${service.lng}`);
-  return `https://www.google.com/maps?q=${q}&z=16&output=embed`;
+  /** Photo of the place, supplied by the owner (SVG wrapping a WebP crop,
+   *  same text-only publishing pattern as the beach aerials). */
+  image: string;
 }
 
 /** Real local services, listed for free under "Serviços Essenciais". */
@@ -35,6 +32,7 @@ export const SERVICES: Service[] = [
     lng: -9.380469,
     type: "laundry",
     mapsUrl: "https://maps.app.goo.gl/7zjML9bmNxvonVLQ7?g_st=ac",
+    image: "/services/super-clean.svg",
   },
   {
     name: "Aqua Blue - Lavandaria Self Service Washstation",
@@ -43,6 +41,7 @@ export const SERVICES: Service[] = [
     lng: -9.373829,
     type: "laundry",
     mapsUrl: "https://maps.app.goo.gl/eKrzH5f8kzz12TzRA?g_st=ac",
+    image: "/services/aqua-blue.svg",
   },
   {
     name: "Esfrega Lavandaria Self-Service",
@@ -51,6 +50,7 @@ export const SERVICES: Service[] = [
     lng: -9.37762,
     type: "laundry",
     mapsUrl: "https://maps.app.goo.gl/YRUwoZiZsBekoV2T6?g_st=ac",
+    image: "/services/esfrega.svg",
   },
   {
     name: "ASA Peniche - Motorhome Park",
@@ -59,6 +59,7 @@ export const SERVICES: Service[] = [
     lng: -9.379217,
     type: "motorhome",
     mapsUrl: "https://maps.app.goo.gl/TeYKnBibnNa4YEWi9?g_st=ac",
+    image: "/services/asa-peniche.svg",
   },
   {
     name: "Camper parking Atouguia da Baleia",
@@ -67,5 +68,6 @@ export const SERVICES: Service[] = [
     lng: -9.352917,
     type: "motorhome",
     mapsUrl: "https://maps.app.goo.gl/v5t6ewPSAbJPVvg5A",
+    image: "/services/camper-atouguia.svg",
   },
 ];

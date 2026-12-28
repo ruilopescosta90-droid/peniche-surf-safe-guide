@@ -1,8 +1,11 @@
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { SERVICES, serviceMapEmbedUrl } from "@/lib/partners";
+import { LANGS, MESSAGES } from "@/lib/messages";
+import { SERVICES } from "@/lib/partners";
 
-describe("essential services map cards", () => {
+describe("essential services photo cards", () => {
   it("has a verified location and address for every service", () => {
     expect(SERVICES).toHaveLength(5);
     for (const service of SERVICES) {
@@ -14,13 +17,29 @@ describe("essential services map cards", () => {
     }
   });
 
-  it("builds an official Google Maps embed from coordinates", () => {
+  it("gives every service its own local photo file, with no Google embed", () => {
+    const images = SERVICES.map((s) => s.image);
+    expect(new Set(images).size).toBe(5);
     for (const service of SERVICES) {
-      const url = new URL(serviceMapEmbedUrl(service));
-      expect(url.hostname).toBe("www.google.com");
-      expect(url.pathname).toBe("/maps");
-      expect(url.searchParams.get("q")).toBe(`${service.lat},${service.lng}`);
-      expect(url.searchParams.get("output")).toBe("embed");
+      expect(service.image, service.name).toMatch(/^\/services\/[a-z-]+\.svg$/);
+      const file = join(process.cwd(), "public", service.image);
+      expect(existsSync(file), file).toBe(true);
+      expect(statSync(file).size, file).toBeGreaterThan(5_000);
+      const svg = readFileSync(file, "utf8");
+      expect(svg, file).toContain("data:image/webp;base64,");
+      expect(svg, file).not.toContain("google");
+    }
+  });
+
+  it("has translated photo alt text and no map-embed wording left", () => {
+    for (const lang of LANGS) {
+      expect(MESSAGES[lang].partners.photoOf.length, lang).toBeGreaterThan(3);
+      expect("mapOf" in MESSAGES[lang].partners, lang).toBe(false);
+      const privacy = MESSAGES[lang].privacy.sections.flatMap((s) => s.paragraphs).join(" ");
+      expect(privacy, lang).not.toMatch(
+        /embed|incorporam mapas|intègrent Google|incorporan Google/,
+      );
+      expect(privacy, lang).toContain("Google Maps");
     }
   });
 
